@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/User.php';
 
 function ensureLoggedIn(): void {
   if (!isset($_SESSION['user_id'])) { header('Location: ?page=login'); exit; }

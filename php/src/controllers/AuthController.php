@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../models/User.php';
 
 class AuthController {
   private PDO $pdo;
@@ -12,7 +12,7 @@ class AuthController {
       return;
     }
 
-    // POST: CSRF check
+    // CSRF check
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
       http_response_code(403); exit('Invalid token');
     }
@@ -48,8 +48,10 @@ class AuthController {
   public function login(): void {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
-      include __DIR__ . '/../views/auth/login.php';
-      return;
+        include __DIR__ . '/../views/auth/login.php';
+        $content = oh_get_clean();
+        include __DIR__ . '/../views/layout/base.php';
+        return;
     }
 
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
