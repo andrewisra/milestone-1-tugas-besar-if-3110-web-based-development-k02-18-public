@@ -25,7 +25,7 @@ class ProfileController {
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
       http_response_code(403); exit('Invalid token');
     }
-
+    $allowedExt = ['jpg', 'jpeg', 'png', 'gif'];
     $role = $_SESSION['role'];
     if ($role === 'buyer') {
       $in = [
@@ -38,6 +38,9 @@ class ProfileController {
       $logoPath = null;
       if (!empty($_FILES['shop_logo']['name'])) {
         $ext = pathinfo($_FILES['shop_logo']['name'], PATHINFO_EXTENSION);
+        if (!in_array(strtolower($ext), $allowedExt)) {
+            exit('Invalid file type');
+        }
         $fname = 'seller_' . $_SESSION['user_id'] . '_' . time() . '.' . $ext;
         $dest = __DIR__ . '/../public/uploads/' . $fname;
         move_uploaded_file($_FILES['shop_logo']['tmp_name'], $dest);

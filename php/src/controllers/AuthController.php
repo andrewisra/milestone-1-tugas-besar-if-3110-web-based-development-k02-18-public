@@ -49,8 +49,6 @@ class AuthController {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
         include __DIR__ . '/../views/auth/login.php';
-        $content = oh_get_clean();
-        include __DIR__ . '/../views/layout/base.php';
         return;
     }
 
@@ -67,6 +65,7 @@ class AuthController {
       header('Location: ?page=login'); exit;
     }
 
+    session_regenerate_id(true);
     $_SESSION['user_id']    = (int)$user['id'];
     $_SESSION['role']       = $user['role'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -74,6 +73,7 @@ class AuthController {
   }
 
   public function logout(): void {
+    session_start();
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
       $params = session_get_cookie_params();
@@ -81,6 +81,7 @@ class AuthController {
     }
     session_destroy();
     header('Location: /');
+    exit;
   }
 }
 

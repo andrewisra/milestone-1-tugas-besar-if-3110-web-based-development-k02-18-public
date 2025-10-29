@@ -1,20 +1,13 @@
-<?php
-// php/src/views/layouts/flash.php
-// Menampilkan pesan sukses / error dari session dan menghapusnya setelah tampil.
-
-if (!empty($_SESSION['flash_errors'])): ?>
+<?php if (!empty($_SESSION['flash_errors'])): ?>
   <div class="flash flash-error">
-    <ul>
-      <?php foreach ($_SESSION['flash_errors'] as $err): ?>
-        <li><?= htmlspecialchars($err) ?></li>
-      <?php endforeach; ?>
-    </ul>
+    <?php foreach ($_SESSION['flash_errors'] as $msg): ?>
+      <div>⚠️ <?= htmlspecialchars($msg) ?></div>
+    <?php endforeach; unset($_SESSION['flash_errors']); ?>
   </div>
-<?php unset($_SESSION['flash_errors']); endif; ?>
+<?php endif; ?>
 
 <?php if (!empty($_SESSION['flash_success'])): ?>
   <div class="flash flash-success">
-    <?= htmlspecialchars($_SESSION['flash_success']) ?>
+    ✅ <?= htmlspecialchars($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?>
   </div>
-<?php unset($_SESSION['flash_success']); endif; ?>
-
+<?php endif; ?>
