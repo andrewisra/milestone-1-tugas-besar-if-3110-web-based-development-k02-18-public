@@ -1,20 +1,33 @@
 <?php
-declare(strict_types=1);
 session_start();
+require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/controllers/AuthController.php';
 
-require __DIR__ . '/config/db.php';
-require __DIR__ . '/controllers/AuthController.php';
-require __DIR__ . '/controllers/ProfileController.php';
+$request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-$page = $_GET['page'] ?? 'home';
+$request_uri = rtrim($request_uri, '/');
+if ($request_uri === '') $request_uri = '/';
 
-switch ($page) {
-  case 'register': (new AuthController($pdo))->register(); break;
-  case 'login':    (new AuthController($pdo))->login();    break;
-  case 'logout':   (new AuthController($pdo))->logout();   break;
-  case 'profile':  (new ProfileController($pdo))->edit();  break;
-  case 'profile.update': (new ProfileController($pdo))->update(); break;
-  default:
-    include __DIR__ . '/views/layouts/base.php';
+$authController = new AuthController($pdo);
+
+switch ($request_uri) {
+    case '/':
+        break;
+    
+    case '/login':
+        $authController->login();
+        break;
+    
+    case '/register':
+        $authController->register();
+        break;
+    
+    case '/logout':
+        $authController->logout();
+        break;
+    
+    default:
+        http_response_code(404);
+        echo "404 - Page Not Found";
+        break;
 }
-
