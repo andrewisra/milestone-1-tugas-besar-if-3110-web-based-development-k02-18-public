@@ -7,15 +7,19 @@ require __DIR__ . '/controllers/AuthController.php';
 require __DIR__ . '/controllers/ProfileController.php';
 require __DIR__ . '/controllers/ProductController.php';
 
-$page = $_GET['page'] ?? 'home';
+// Tangani pencarian produk
+$searchQuery = $_GET['search'] ?? '';  // Ambil query pencarian
+
+$page = $_GET['page'] ?? 'home';  // Menentukan halaman yang akan ditampilkan
 
 switch ($page) {
   case 'register': (new AuthController($pdo))->register(); break;
-  case 'login':    (new AuthController($pdo))->login();    break;
-  case 'logout':   (new AuthController($pdo))->logout();   break;
-  case 'profile':  (new ProfileController($pdo))->edit();  break;
+  case 'login': (new AuthController($pdo))->login(); break;
+  case 'logout': (new AuthController($pdo))->logout(); break;
+  case 'profile': (new ProfileController($pdo))->edit(); break;
   case 'profile.update': (new ProfileController($pdo))->update(); break;
-  default: 
-    (new ProductController($pdo))->showLandingPage();
+  case 'search': (new ProductController($pdo))->search($searchQuery); break;
+  default:
+    (new ProductController($pdo))->showLandingPage($searchQuery); 
 }
-
+?>

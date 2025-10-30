@@ -6,6 +6,15 @@
   <p>Temukan produk terbaik untuk gaya hidup kamu!</p>
 </div>
 
+  <!-- Search Bar Container -->
+  <div class="search-bar-container">
+    <form method="GET" action="">
+      <input type="text" name="search" placeholder="Cari produk..." value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" class="search-bar">
+      <button type="submit" class="search-button">Cari</button>
+    </form>
+  </div>
+
+
 <div class="product-section">
   <h2>Produk Pilihan Hari Ini</h2>
   <div class="product-grid">

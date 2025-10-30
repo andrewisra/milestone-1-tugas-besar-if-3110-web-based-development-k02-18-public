@@ -8,12 +8,28 @@ class ProductController {
         $this->pdo = $pdo;
     }
 
-    public function showLandingPage() {
-        $productModel = new Product($this->pdo);
-
-        $products = $productModel->getAllProducts();
-
+    public function showLandingPage($searchQuery = '') {
+        $products = $this->getProducts($searchQuery);
         include __DIR__ . '/../views/landing/index.php';
     }
+
+    public function search($searchQuery) {
+        $products = $this->getProducts($searchQuery); 
+        include __DIR__ . '/../views/landing/index.php';
+    }
+
+    private function getProducts($searchQuery) {
+        $query = "SELECT * FROM product";
+        if ($searchQuery) {
+            $query .= " WHERE product_name LIKE :searchQuery";
+        }
+        $stmt = $this->pdo->prepare($query);
+        if ($searchQuery) {
+            $stmt->bindValue(':searchQuery', "%$searchQuery%", PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }
+
 ?>

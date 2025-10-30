@@ -47,6 +47,65 @@ body {
   color: #fff;
 }
 
+/* Styling for the search bar in navbar */
+.search-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-grow: 1; /* Ensures it takes up the remaining space */
+  margin: 0 16px; /* Adds some margin between search bar and other elements */
+}
+
+.search-bar {
+  width: 100%; /* Takes up all the available space */
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  font-size: 16px;
+}
+
+.search-button {
+  background-color: var(--primary);
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+}
+
+.search-button:hover {
+  background-color: var(--primary-strong);
+}
+
+.nav-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Button Styling */
+.nav-actions a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.nav-actions .btn {
+  background-color: var(--primary);
+  color: white;
+}
+
+.nav-actions .btn:hover {
+  background-color: var(--primary-strong);
+}
+
+.nav-actions .btn-outline {
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
 .card {
   max-width: 520px;
   margin: 24px auto;
@@ -112,7 +171,6 @@ body {
   color: #166534;
 }
 
-
 .swatches {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -150,7 +208,7 @@ footer {
   font-size: 13px;
 }
 
-
+/* Responsive adjustments */
 @media (max-width: 900px) {
   .col-3 {
     grid-template-columns: 1fr;
@@ -170,3 +228,5 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+

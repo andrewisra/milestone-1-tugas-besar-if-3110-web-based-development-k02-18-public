@@ -7,7 +7,6 @@ class Product {
     }
 
     public function getAllProducts() {
-        // Mengambil produk dengan urutan acak (limit 5 produk)
         $stmt = $this->pdo->query("SELECT * FROM product WHERE deleted_at IS NULL ORDER BY RAND() LIMIT 5");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
