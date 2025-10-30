@@ -39,6 +39,10 @@ switch ($request_uri) {
         $authController->logout();
         break;
 
+    case '/product':
+        $productController->showProductDetail($_GET['id'] ?? '');
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

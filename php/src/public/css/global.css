@@ -1,11 +1,11 @@
 :root {
-  --primary: #FACC15;           /* Citrus Yellow */
-  --primary-strong: #FB923C;    /* Tangerine (hover/active) */
-  --soft: #FFFBEA;              /* Lemon BG */
-  --text: #1A1A1A;              /* Dark */
-  --muted: #6B7280;             /* Muted */
+  --primary: #FACC15;          /* Citrus Yellow */
+  --primary-strong: #FB923C;   /* Tangerine (hover/active) */
+  --soft: #FFFBEA;             /* Lemon BG */
+  --text: #1A1A1A;             /* Dark */
+  --muted: #6B7280;            /* Muted */
   --radius: 14px;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow: 0 8px 24px rgba(0,0,0,.08);
 }
 
 /* Reset & Base */
@@ -21,7 +21,7 @@ body {
   min-height: 100vh;
 }
 
-/* Tokopedia-style Navbar */
+/* Navbar */
 .nav {
   display: flex;
   align-items: center;
@@ -176,11 +176,12 @@ body {
   color: var(--primary);
   margin-bottom: 16px;
 }
-
+/* Card Container */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Membuat grid responsif */
   gap: 16px;
+  margin-top: 32px;
 }
 
 .product-card {
@@ -189,38 +190,65 @@ body {
   box-shadow: var(--shadow);
   padding: 16px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.product-card:hover {
+  transform: scale(1.05); /* Efek hover untuk memberi interaksi */
 }
 
 .product-card img {
-  max-width: 100%;
+  max-width: 100%; /* Menyesuaikan lebar gambar */
   height: auto;
-  margin-bottom: 16px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
 }
 
 .product-card h3 {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   color: var(--text);
+  font-weight: 600;
   margin-bottom: 8px;
 }
 
 .product-card p {
   color: var(--muted);
+  font-size: 1rem;
+  margin-bottom: 16px;
+}
+
+.product-card .product-price {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--primary);
+  margin-bottom: 12px;
 }
 
 .product-card .btn-buy {
   background: var(--primary);
   color: white;
-  border: none;
   padding: 10px 16px;
   border-radius: 12px;
-  cursor: pointer;
   font-weight: 600;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+  border: none;
 }
 
 .product-card .btn-buy:hover {
   background: var(--primary-strong);
 }
+
+.product-card .store-name {
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 
 /* Pagination */
 .pagination {
@@ -258,4 +286,52 @@ body {
   .product-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Style untuk product detail */
+.product-detail {
+  display: flex;
+  gap: 24px;
+  padding: 32px;
+}
+
+.product-detail .product-images img {
+  max-width: 400px;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.product-info {
+  flex: 1;
+}
+
+.product-info h1 {
+  font-size: 2rem;
+  margin-bottom: 16px;
+}
+
+.product-info .product-description {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.product-info .product-price {
+  font-size: 1.5rem;
+  color: var(--primary);
+  margin-bottom: 20px;
+}
+
+.product-info .btn-primary {
+  background: var(--primary);
+  border: none;
+  padding: 12px 20px;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.product-info .btn-primary:hover {
+  background: var(--primary-strong);
 }
