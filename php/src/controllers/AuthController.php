@@ -6,36 +6,38 @@ class AuthController {
   private PDO $pdo;
   public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
-    private function handleFileUpload($file, string $uploadDir = 'uploads/'): ?string {
-    if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
-        return null;
-    }
+  private function handleFileUpload($file, string $uploadDir = 'uploads/'): ?string {
+      if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
+          return null;
+      }
 
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    if (!in_array($file['type'], $allowedTypes)) {
-        throw new Exception('Tipe file tidak diizinkan. Gunakan JPG, PNG, GIF, atau WebP.');
-    }
+      $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      if (!in_array($file['type'], $allowedTypes)) {
+          throw new Exception('Tipe file tidak diizinkan. Gunakan JPG, PNG, GIF, atau WebP.');
+      }
 
-    $maxSize = 5 * 1024 * 1024;
-    if ($file['size'] > $maxSize) {
-        throw new Exception('Ukuran file terlalu besar. Maksimal 5MB.');
-    }
+      $maxSize = 5 * 1024 * 1024;
+      if ($file['size'] > $maxSize) {
+          throw new Exception('Ukuran file terlalu besar. Maksimal 5MB.');
+      }
 
-    $uploadPath = __DIR__ . '/../public/' . $uploadDir;
-    if (!is_dir($uploadPath)) {
-        mkdir($uploadPath, 0755, true);
-    }
+      // Fix: Use the absolute path to the Docker volume mount
+      $uploadPath = '/var/www/html/public/uploads/';
+      if (!is_dir($uploadPath)) {
+          mkdir($uploadPath, 0755, true);
+      }
 
-    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $fileName = uniqid('store_logo_') . '.' . $extension;
-    $filePath = $uploadPath . $fileName;
+      $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+      $fileName = uniqid('store_logo_') . '.' . $extension;
+      $filePath = $uploadPath . $fileName;
 
-    if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-        throw new Exception('Gagal mengupload file.');
-    }
+      if (!move_uploaded_file($file['tmp_name'], $filePath)) {
+          throw new Exception('Gagal mengupload file.');
+      }
 
-    return '/public/' . $uploadDir . $fileName;
-    }
+      // Return web-accessible path
+      return '/public/uploads/' . $fileName;
+  }
 
   public function register(): void {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
