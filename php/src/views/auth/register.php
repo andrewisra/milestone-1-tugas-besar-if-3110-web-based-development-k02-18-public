@@ -1,7 +1,9 @@
 <?php ob_start(); ?>
 <div class="card">
   <h2>Register</h2>
-  <form method="POST" action="/register" enctype="multipart/form-data">
+  <form method="POST" action="/register">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+
     <label>Nama Lengkap</label>
     <input type="text" name="name" required>
 

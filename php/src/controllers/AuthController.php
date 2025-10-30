@@ -12,7 +12,6 @@ class AuthController {
       return;
     }
 
-    // CSRF check
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
       http_response_code(403); exit('Invalid token');
     }
@@ -23,7 +22,7 @@ class AuthController {
     $pass   = $_POST['password'] ?? '';
     $pass2  = $_POST['password_confirm'] ?? '';
     $address = trim($_POST['address'] ?? '');
-    $error = [];
+    $errors = [];
 
 
     if (!$email) {
@@ -44,7 +43,7 @@ class AuthController {
     if ($pass !== $pass2) {
       $errors[] = 'Konfirmasi password tidak sama';
     }
-    if (!in_array($role, ['buyer', 'seller'], true)) {
+    if (!in_array($role, ['BUYER', 'SELLER'], true)) {
       $errors[] = 'Role tidak valid';
     }
 
@@ -56,7 +55,7 @@ class AuthController {
       header('Location: ?page=register'); exit;
     }
 
-    $uid = User::create($this->pdo, $email, $name, $role, $pass);
+    $uid = User::create($this->pdo, $email, $name, $role, $pass, $address);
 
     $_SESSION['user_id']    = $uid;
     $_SESSION['role']       = $role;

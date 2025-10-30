@@ -6,10 +6,10 @@ class User {
     return $stmt->fetch() ?: null;
   }
 
-  public static function create(PDO $pdo, string $email, string $name, string $role, string $plainPassword): int {
+  public static function create(PDO $pdo, string $email, string $name, string $role, string $plainPassword, string $address): int {
     $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
-    $stmt = $pdo->prepare('INSERT INTO users (email, name, role, password, address, balance) VALUES (?, ?, ?, ?, "", 0)');
-    $stmt->execute([$email, $name, strtoupper($role), $hash]);
+    $stmt = $pdo->prepare('INSERT INTO users (email, name, role, password, address, balance) VALUES (?, ?, ?, ?, ?, 0)');
+    $stmt->execute([$email, $name, strtoupper($role), $hash, $address]);
     $userId = (int)$pdo->lastInsertId();
 
     if (strtoupper($role) === 'SELLER') {
