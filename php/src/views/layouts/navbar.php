@@ -2,7 +2,7 @@
   <div class="logo"><a href="/">Nimonspedia</a></div>
 
   <form class="search-bar" action="/" method="get">
-    <input type="text" name="q" placeholder="Cari produk, toko, atau kategori..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+    <input type="text" name="search" placeholder="Cari produk, toko, atau kategori..." value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
     <button type="submit">Cari</button>
   </form>
 
