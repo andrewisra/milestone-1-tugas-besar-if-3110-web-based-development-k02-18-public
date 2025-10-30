@@ -5,6 +5,7 @@ session_start();
 require __DIR__ . '/config/db.php';
 require __DIR__ . '/controllers/AuthController.php';
 require __DIR__ . '/controllers/ProfileController.php';
+require __DIR__ . '/controllers/ProductController.php';
 
 $page = $_GET['page'] ?? 'home';
 
@@ -14,7 +15,7 @@ switch ($page) {
   case 'logout':   (new AuthController($pdo))->logout();   break;
   case 'profile':  (new ProfileController($pdo))->edit();  break;
   case 'profile.update': (new ProfileController($pdo))->update(); break;
-  default:
-    include __DIR__ . '/views/layouts/base.php';
+  default: 
+    (new ProductController($pdo))->showLandingPage();
 }
 

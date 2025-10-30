@@ -1,0 +1,62 @@
+/* landing.css */
+
+/* Styling untuk produk di landing page */
+.product-section {
+  margin: 40px 0;
+}
+
+.product-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Menyesuaikan jumlah kolom dengan ukuran layar */
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-5px); /* Hover effect */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Tambahkan efek bayangan saat hover */
+}
+
+.product-img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.product-name {
+  font-size: 18px;
+  margin: 12px 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.product-price {
+  font-size: 16px;
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.btn-buy {
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: 12px;
+  transition: background 0.3s ease;
+}
+
+.btn-buy:hover {
+  background: var(--primary-strong); /* Hover effect */
+}

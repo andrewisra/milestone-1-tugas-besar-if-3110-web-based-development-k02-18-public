@@ -1,5 +1,5 @@
 <nav class="nav">
-  <a href="/" style="font-weight:700;">🛍️ Citrus Market</a>
+  <a href="/" style="font-weight:700;">🛍️ Nimonspedia </a>
   <div style="margin-left:auto;display:flex;gap:10px;align-items:center;">
     <?php if (isset($_SESSION['user_id'])): ?>
       <a href="?page=profile">Profil</a>

@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Citrus Market</title>
+  <title>Nimonspedia</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/public/style.css">
+  <link rel="stylesheet" href="/public/css/global.css"> <!-- Link to global CSS -->
+  <link rel="stylesheet" href="/public/css/landing.css"> <!-- Link to landing page specific CSS -->
 </head>
 <body>
   <?php include __DIR__.'/navbar.php'; ?>
