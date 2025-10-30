@@ -1,4 +1,4 @@
-docservices:
+services:
   app:
     build: .
     container_name: wbd_app
