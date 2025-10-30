@@ -10,13 +10,7 @@ class User {
     $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare('INSERT INTO users (email, name, role, password, address, balance) VALUES (?, ?, ?, ?, ?, 0)');
     $stmt->execute([$email, $name, strtoupper($role), $hash, $address]);
-    $userId = (int)$pdo->lastInsertId();
-
-    if (strtoupper($role) === 'SELLER') {
-      $stmt2 = $pdo->prepare('INSERT INTO store (user_id, store_name, store_description, balance) VALUES (?, ?, ?, 0)');
-      $stmt2->execute([$userId, $name . " Store", "Deskripsi toko belum diatur"]);
-    }
-    return $userId;
+    return (int)$pdo->lastInsertId();
   }
 
   public static function updateBuyerProfile(PDO $pdo, int $userId, array $in): void {

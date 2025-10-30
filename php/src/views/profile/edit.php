@@ -1,23 +1,26 @@
 <?php ob_start(); ?>
 <div class="card">
-  <h2>Edit Profil</h2>
-  <form method="POST" action="/profile/update" enctype="multipart/form-data">
-    <?php if ($_SESSION['role'] === 'BUYER'): ?>
-      <label>Nama</label>
-      <input type="text" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
-      <label>Alamat</label>
-      <textarea name="address" required><?= htmlspecialchars($user['address']) ?></textarea>
+  <h2>Profil Saya</h2>
+  <form method="POST" action="?action=update_profile">
+    <input>
+    <label>Nama</label>
+    <input type="text" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
 
-    <?php else: ?>
-      <label>Nama Toko</label>
-      <input type="text" name="store_name" value="<?= htmlspecialchars($store['store_name']) ?>" required>
-      <label>Deskripsi</label>
-      <textarea name="store_description"><?= htmlspecialchars($store['store_description']) ?></textarea>
-      <label>Logo Toko</label>
-      <input type="file" name="store_logo" accept="image/*">
-    <?php endif; ?>
+    <label>Email</label>
+    <input type="email" value="<?= htmlspecialchars($user['email']) ?>" readonly>
 
-    <button type="submit" class="btn btn-primary">Simpan</button>
+    <label>Alamat</label>
+    <textarea name="address" required><?= htmlspecialchars($user['address']) ?></textarea>
+
+    <h3>Ubah Password</h3>
+    <label>Password Lama</label>
+    <input type="password" name="old_password" minlength="8">
+    <label>Password Baru</label>
+    <input type="password" name="new_password" minlength="8">
+    <label>Konfirmasi Password Baru</label>
+    <input type="password" name="confirm_password" minlength="8">
+
+    <button class="btn" type="submit">Simpan Perubahan</button>
   </form>
 </div>
-<?php $content = ob_get_clean(); include __DIR__.'/../layouts/base.php'; ?>
+<?php $content = ob_get_clean(); include __DIR__ . '/../layouts/base.php'; ?>

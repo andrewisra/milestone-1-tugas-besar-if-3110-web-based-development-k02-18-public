@@ -15,6 +15,10 @@ if ($request_uri === '') $request_uri = '/';
 $authController = new AuthController($pdo);
 
 switch ($request_uri) {
+    case '/':
+        include __DIR__ . '/views/home.php';
+        break;
+        
     case '/home':
         include __DIR__ . '/views/home.php';
         break;

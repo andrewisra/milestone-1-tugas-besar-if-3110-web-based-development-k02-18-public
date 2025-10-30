@@ -1,22 +1,16 @@
 <?php ob_start(); ?>
 <div class="card">
-  <h2>Login</h2>
-  <form method="POST" action="/login">
-    <label>Email</label>
+  <h2>Masuk ke Nimonspedia</h2>
+  <form method="POST" action="/login" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+    <label for="email">Email</label>
     <input type="email" name="email" required>
 
-    <label>Password</label>
-    <input type="password" name="password" id="password" required>
-    <small class="help"><a href="#" onclick="togglePwd()">Tampilkan password</a></small>
+    <label for="password">Kata Sandi</label>
+    <input type="password" name="password" id="password" required minlength="8">
 
-    <button type="submit" class="btn btn-primary">Login</button>
+    <button class="btn" type="submit">Masuk</button>
+    <p class="help">Belum punya akun? <a href="/register">Daftar sekarang</a></p>
   </form>
-  <p class="help">Belum punya akun? <a href="/register">Daftar sekarang</a></p>
 </div>
-<script>
-function togglePwd(){
-  const p = document.getElementById('password');
-  p.type = p.type === 'password' ? 'text' : 'password';
-}
-</script>
-<?php $content = ob_get_clean(); include __DIR__.'/../layouts/base.php'; ?>
+<?php $content = ob_get_clean(); include __DIR__ . '/../layouts/base.php'; ?>
