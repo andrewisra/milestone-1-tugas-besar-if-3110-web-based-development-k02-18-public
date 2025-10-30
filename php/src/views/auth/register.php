@@ -29,8 +29,8 @@
       <input type="text" name="store_name" maxlength="100">
       <label>Deskripsi Toko</label>
       <textarea name="store_description"></textarea>
-      <label>Logo Toko</label>
-      <input type="file" name="store_logo" accept="image/*">
+      <label>Logo Toko:</label>
+      <input type="file" name="store_logo" accept=".jpg,.jpeg,.png,.webp">
     </div>
 
     <button class="btn" type="submit">Daftar</button>
