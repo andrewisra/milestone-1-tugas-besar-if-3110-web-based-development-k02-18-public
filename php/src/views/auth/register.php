@@ -1,31 +1,48 @@
-<?php include __DIR__.'/../layouts/navbar.php'; ?>
-<?php include __DIR__.'/../layouts/flash.php'; ?>
-
+<?php ob_start(); ?>
 <div class="card">
   <h2>Daftar Akun Baru</h2>
-  <p class="help">Gabung sebagai Buyer atau Seller di Citrus Market</p>
-  <form method="POST" action="?page=register">
+  <form method="POST" action="/register" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-
-    <label>Nama Lengkap</label>
-    <input type="text" name="full_name" required placeholder="Nama kamu">
-
-    <label>Email</label>
-    <input type="email" name="email" required placeholder="contoh@mail.com">
-
-    <label>Password</label>
-    <input type="password" name="password" required placeholder="Minimal 8 karakter">
-
-    <label>Konfirmasi Password</label>
-    <input type="password" name="password_confirm" required placeholder="Ulangi password">
-
-    <label>Daftar sebagai</label>
-    <select name="role">
+    <label>Daftar sebagai:</label>
+    <select name="role" required>
       <option value="buyer">Buyer</option>
       <option value="seller">Seller</option>
     </select>
 
-    <button class="btn btn-primary" type="submit">Daftar</button>
+    <label>Nama Lengkap</label>
+    <input type="text" name="name" required maxlength="100">
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required minlength="8">
+
+    <label>Konfirmasi Password</label>
+    <input type="password" name="password_confirm" required minlength="8">
+
+    <label>Alamat</label>
+    <textarea name="address" required></textarea>
+
+    <div id="seller-fields" style="display:none;">
+      <label>Nama Toko</label>
+      <input type="text" name="store_name" maxlength="100">
+      <label>Deskripsi Toko</label>
+      <textarea name="store_description"></textarea>
+      <label>Logo Toko</label>
+      <input type="file" name="store_logo" accept="image/*">
+    </div>
+
+    <button class="btn" type="submit">Daftar</button>
+    <p class="help">Sudah punya akun? <a href="/login">Masuk</a></p>
   </form>
-  <p class="help">Sudah punya akun? <a href="?page=login" style="color:var(--primary-strong)">Masuk di sini</a>.</p>
 </div>
+
+<script>
+const roleSelect = document.querySelector('select[name="role"]');
+const sellerFields = document.getElementById('seller-fields');
+roleSelect.addEventListener('change', () => {
+  sellerFields.style.display = roleSelect.value === 'seller' ? 'block' : 'none';
+});
+</script>
+<?php $content = ob_get_clean(); include __DIR__ . '/../layouts/base.php'; ?>

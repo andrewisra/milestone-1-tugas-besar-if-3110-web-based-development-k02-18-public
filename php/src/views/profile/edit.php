@@ -1,31 +1,26 @@
-<?php include __DIR__.'/../layouts/navbar.php'; ?>
-<?php include __DIR__.'/../layouts/flash.php'; ?>
-
+<?php ob_start(); ?>
 <div class="card">
-  <h2>Perbarui Profil</h2>
-  <form method="POST" action="?page=profile_update" enctype="multipart/form-data">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+  <h2>Profil Saya</h2>
+  <form method="POST" action="?action=update_profile">
+    <input>
+    <label>Nama</label>
+    <input type="text" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
 
-    <?php if ($_SESSION['role'] === 'buyer'): ?>
-      <label>No. Telepon</label>
-      <input type="text" name="phone" placeholder="08xxxxxxxxxx">
+    <label>Email</label>
+    <input type="email" value="<?= htmlspecialchars($user['email']) ?>" readonly>
 
-      <label>Alamat</label>
-      <textarea name="address" rows="3" placeholder="Alamat lengkap"></textarea>
+    <label>Alamat</label>
+    <textarea name="address" required><?= htmlspecialchars($user['address']) ?></textarea>
 
-      <label>Kota</label>
-      <input type="text" name="city" placeholder="Kota tempat tinggal">
-    <?php else: ?>
-      <label>Nama Toko</label>
-      <input type="text" name="shop_name" placeholder="Nama toko kamu">
+    <h3>Ubah Password</h3>
+    <label>Password Lama</label>
+    <input type="password" name="old_password" minlength="8">
+    <label>Password Baru</label>
+    <input type="password" name="new_password" minlength="8">
+    <label>Konfirmasi Password Baru</label>
+    <input type="password" name="confirm_password" minlength="8">
 
-      <label>Logo Toko</label>
-      <input type="file" name="shop_logo" accept="image/*">
-
-      <label>Deskripsi / Bio</label>
-      <textarea name="bio" rows="3" placeholder="Tentang toko kamu..."></textarea>
-    <?php endif; ?>
-
-    <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+    <button class="btn" type="submit">Simpan Perubahan</button>
   </form>
 </div>
+<?php $content = ob_get_clean(); include __DIR__ . '/../layouts/base.php'; ?>
