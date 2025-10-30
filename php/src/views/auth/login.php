@@ -1,19 +1,22 @@
-<?php include __DIR__.'/../layouts/navbar.php'; ?>
-<?php include __DIR__.'/../layouts/flash.php'; ?>
-
+<?php ob_start(); ?>
 <div class="card">
-  <h2>Masuk ke Akun</h2>
-  <p class="help">Gunakan email dan password yang sudah terdaftar</p>
-  <form method="POST" action="?page=login">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-    
+  <h2>Login</h2>
+  <form method="POST" action="/login">
     <label>Email</label>
-    <input type="email" name="email" required placeholder="contoh@mail.com">
+    <input type="email" name="email" required>
 
     <label>Password</label>
-    <input type="password" name="password" required placeholder="••••••••">
+    <input type="password" name="password" id="password" required>
+    <small class="help"><a href="#" onclick="togglePwd()">Tampilkan password</a></small>
 
-    <button class="btn btn-primary" type="submit">Masuk</button>
+    <button type="submit" class="btn btn-primary">Login</button>
   </form>
-  <p class="help">Belum punya akun? <a href="?page=register" style="color:var(--primary-strong)">Daftar sekarang</a>.</p>
+  <p class="help">Belum punya akun? <a href="/register">Daftar sekarang</a></p>
 </div>
+<script>
+function togglePwd(){
+  const p = document.getElementById('password');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+</script>
+<?php $content = ob_get_clean(); include __DIR__.'/../layouts/base.php'; ?>

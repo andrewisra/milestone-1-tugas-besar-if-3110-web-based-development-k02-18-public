@@ -1,31 +1,23 @@
-<?php include __DIR__.'/../layouts/navbar.php'; ?>
-<?php include __DIR__.'/../layouts/flash.php'; ?>
-
+<?php ob_start(); ?>
 <div class="card">
-  <h2>Perbarui Profil</h2>
-  <form method="POST" action="?page=profile_update" enctype="multipart/form-data">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-
-    <?php if ($_SESSION['role'] === 'buyer'): ?>
-      <label>No. Telepon</label>
-      <input type="text" name="phone" placeholder="08xxxxxxxxxx">
-
+  <h2>Edit Profil</h2>
+  <form method="POST" action="/profile/update" enctype="multipart/form-data">
+    <?php if ($_SESSION['role'] === 'BUYER'): ?>
+      <label>Nama</label>
+      <input type="text" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
       <label>Alamat</label>
-      <textarea name="address" rows="3" placeholder="Alamat lengkap"></textarea>
+      <textarea name="address" required><?= htmlspecialchars($user['address']) ?></textarea>
 
-      <label>Kota</label>
-      <input type="text" name="city" placeholder="Kota tempat tinggal">
     <?php else: ?>
       <label>Nama Toko</label>
-      <input type="text" name="shop_name" placeholder="Nama toko kamu">
-
+      <input type="text" name="store_name" value="<?= htmlspecialchars($store['store_name']) ?>" required>
+      <label>Deskripsi</label>
+      <textarea name="store_description"><?= htmlspecialchars($store['store_description']) ?></textarea>
       <label>Logo Toko</label>
-      <input type="file" name="shop_logo" accept="image/*">
-
-      <label>Deskripsi / Bio</label>
-      <textarea name="bio" rows="3" placeholder="Tentang toko kamu..."></textarea>
+      <input type="file" name="store_logo" accept="image/*">
     <?php endif; ?>
 
-    <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+    <button type="submit" class="btn btn-primary">Simpan</button>
   </form>
 </div>
+<?php $content = ob_get_clean(); include __DIR__.'/../layouts/base.php'; ?>

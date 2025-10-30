@@ -1,17 +1,18 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) session_start();
+?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Citrus Market</title>
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="/public/style.css">
+  <title><?= $title ?? "Nimonspedia" ?></title>
+  <link rel="stylesheet" href="/public/css/global.css">
 </head>
 <body>
-  <?php include __DIR__.'/navbar.php'; ?>
-  <main style="padding:20px 16px;">
-    <?php include __DIR__.'/flash.php'; ?>
-    <?= $content ?? '' ?>
+  <?php include __DIR__ . '/navbar.php'; ?>
+  <?php include __DIR__ . '/flash.php'; ?>
+  <main>
+    <?= $content ?>
   </main>
 </body>
 </html>

@@ -17,18 +17,37 @@ class AuthController {
       http_response_code(403); exit('Invalid token');
     }
 
-    $email  = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '';
-    $name   = trim($_POST['full_name'] ?? '');
-    $role   = ($_POST['role'] ?? '') === 'seller' ? 'seller' : 'buyer';
+    $email  = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $name   = trim($_POST['name'] ?? '');
+    $role   = strtoupper($_POST['role'] ?? '');
     $pass   = $_POST['password'] ?? '';
     $pass2  = $_POST['password_confirm'] ?? '';
+    $address = trim($_POST['address'] ?? '');
+    $error = [];
 
-    $errors = [];
-    if (!$email) $errors[] = 'Email invalid';
-    if (strlen($name) < 3) $errors[] = 'Nama minimal 3 karakter';
-    if (!in_array($role, ['buyer','seller'], true)) $errors[] = 'Role invalid';
-    if (strlen($pass) < 8) $errors[] = 'Password minimal 8 karakter';
-    if ($pass !== $pass2) $errors[] = 'Konfirmasi password tidak sama';
+
+    if (!$email) {
+      $errors[] = 'Email tidak valid';
+    } elseif (strlen($email) > 255) {
+      $errors[] = 'Email terlalu panjang';
+    }
+    if ($name === '' || strlen($name) < 3) {
+      $errors[] = 'Nama minimal 3 karakter';
+    } elseif (preg_match('/[^a-zA-Z0-9\s]/', $name)) {
+      $errors[] = 'Nama hanya boleh berisi huruf dan angka';
+    }
+    if (strlen($pass) < 8) {
+      $errors[] = 'Password minimal 8 karakter';
+    } elseif (!preg_match('/[A-Z]/', $pass) || !preg_match('/[a-z]/', $pass) || !preg_match('/[0-9]/', $pass)) {
+      $errors[] = 'Password harus mengandung huruf besar, huruf kecil, dan angka';
+    }
+    if ($pass !== $pass2) {
+      $errors[] = 'Konfirmasi password tidak sama';
+    }
+    if (!in_array($role, ['buyer', 'seller'], true)) {
+      $errors[] = 'Role tidak valid';
+    }
+
 
     if ($errors) { $_SESSION['flash_errors'] = $errors; header('Location: ?page=register'); exit; }
 
@@ -58,6 +77,16 @@ class AuthController {
 
     $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '';
     $pass  = $_POST['password'] ?? '';
+    $errors = [];
+    if (!$email) $errors[] = 'Email tidak valid';
+    if (strlen($pass) === 0) $errors[] = 'Password tidak boleh kosong';
+
+    if ($errors) {
+      $_SESSION['flash_errors'] = $errors;
+      header('Location: ?page=login');
+      exit;
+    }
+
 
     $user = $email ? User::findByEmail($this->pdo, $email) : null;
     if (!$user || !password_verify($pass, $user['password_hash'])) { 
@@ -73,15 +102,22 @@ class AuthController {
   }
 
   public function logout(): void {
-    session_start();
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-      $params = session_get_cookie_params();
-      setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
-    }
-    session_destroy();
-    header('Location: /');
-    exit;
+      if (session_status() === PHP_SESSION_NONE) {
+          session_start();
+      }
+      $_SESSION = [];
+      if (ini_get('session.use_cookies')) {
+          $params = session_get_cookie_params();
+          setcookie(session_name(), '', time() - 42000, 
+              $params['path'], $params['domain'], 
+              $params['secure'], $params['httponly']
+          );
+      }
+
+      session_destroy();
+      header('Location: /');
+      exit;
   }
+
 }
 
