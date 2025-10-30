@@ -61,7 +61,6 @@ class AuthController {
     
     $errors = [];
 
-    // Validation
     if (!$email) {
       $errors[] = 'Email tidak valid';
     } elseif (strlen($email) > 255) {
