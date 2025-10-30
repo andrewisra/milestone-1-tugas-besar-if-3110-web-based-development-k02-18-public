@@ -1,25 +1,47 @@
 <?php
-declare(strict_types=1);
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
+require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProductController.php';  // Tambahkan ProductController
 
-require __DIR__ . '/config/db.php';
-require __DIR__ . '/controllers/AuthController.php';
-require __DIR__ . '/controllers/ProfileController.php';
-require __DIR__ . '/controllers/ProductController.php';
+$request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-// Tangani pencarian produk
-$searchQuery = $_GET['search'] ?? '';  // Ambil query pencarian
+$request_uri = rtrim($request_uri, '/');
+if ($request_uri === '') $request_uri = '/';
 
-$page = $_GET['page'] ?? 'home';  // Menentukan halaman yang akan ditampilkan
+// Inisialisasi controller
+$authController = new AuthController($pdo);
+$productController = new ProductController($pdo); // Inisialisasi ProductController
 
-switch ($page) {
-  case 'register': (new AuthController($pdo))->register(); break;
-  case 'login': (new AuthController($pdo))->login(); break;
-  case 'logout': (new AuthController($pdo))->logout(); break;
-  case 'profile': (new ProfileController($pdo))->edit(); break;
-  case 'profile.update': (new ProfileController($pdo))->update(); break;
-  case 'search': (new ProductController($pdo))->search($searchQuery); break;
-  default:
-    (new ProductController($pdo))->showLandingPage($searchQuery); 
+$searchQuery = $_GET['search'] ?? '';
+$perPage = $_GET['perPage'] ?? 6;
+$page = $_GET['page'] ?? 1;
+
+switch ($request_uri) {
+    case '/':
+    case '/home':
+        $productController->showLandingPage($searchQuery, $perPage, $page);  // Panggil controller dengan parameter
+        break;
+
+    case '/login':
+        $authController->login();
+        break;
+
+    case '/register':
+        $authController->register();
+        break;
+
+    case '/logout':
+        $authController->logout();
+        break;
+
+    default:
+        http_response_code(404);
+        echo "404 - Page Not Found";
+        break;
 }
 ?>

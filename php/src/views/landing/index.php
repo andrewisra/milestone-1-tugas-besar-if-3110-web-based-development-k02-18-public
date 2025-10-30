@@ -6,17 +6,10 @@
   <p>Temukan produk terbaik untuk gaya hidup kamu!</p>
 </div>
 
-  <!-- Search Bar Container -->
-  <div class="search-bar-container">
-    <form method="GET" action="">
-      <input type="text" name="search" placeholder="Cari produk..." value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" class="search-bar">
-      <button type="submit" class="search-button">Cari</button>
-    </form>
-  </div>
-
 
 <div class="product-section">
   <h2>Produk Pilihan Hari Ini</h2>
+
   <div class="product-grid">
     <?php foreach ($products as $p): ?>
       <div class="product-card">
@@ -26,6 +19,19 @@
         <button class="btn-buy">Lihat Detail</button>
       </div>
     <?php endforeach; ?>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <?php if ($page > 1): ?>
+      <a href="?page=<?= $page - 1 ?>&perPage=<?= $perPage ?>&search=<?= urlencode($searchQuery) ?>">Previous</a>
+    <?php endif; ?>
+    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+      <a href="?page=<?= $i ?>&perPage=<?= $perPage ?>&search=<?= urlencode($searchQuery) ?>" <?= $i == $page ? 'class="active"' : '' ?>><?= $i ?></a>
+    <?php endfor; ?>
+    <?php if ($page < $totalPages): ?>
+      <a href="?page=<?= $page + 1 ?>&perPage=<?= $perPage ?>&search=<?= urlencode($searchQuery) ?>">Next</a>
+    <?php endif; ?>
   </div>
 </div>
 

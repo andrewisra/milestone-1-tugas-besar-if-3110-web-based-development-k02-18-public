@@ -1,12 +1,24 @@
 <nav class="nav">
-  <a href="/" style="font-weight:700;">🛍️ Nimonspedia </a>
-  <div style="margin-left:auto;display:flex;gap:10px;align-items:center;">
-    <?php if (isset($_SESSION['user_id'])): ?>
-      <a href="?page=profile">Profil</a>
-      <a href="?page=logout" class="btn">Logout</a>
+  <div class="logo"><a href="/">Nimonspedia</a></div>
+
+  <form class="search-bar" action="/" method="get">
+    <input type="text" name="q" placeholder="Cari produk, toko, atau kategori..." value="<?= htmlspecialchars($_GET['q'] ?? '') ?>">
+    <button type="submit">Cari</button>
+  </form>
+
+  <div class="nav-right">
+    <?php if (!isset($_SESSION['user_id'])): ?>
+      <a href="/login" class="btn">Masuk</a>
+      <a href="/register">Daftar</a>
     <?php else: ?>
-      <a href="?page=login">Login</a>
-      <a href="?page=register" class="btn">Register</a>
+      <?php if ($_SESSION['role'] === 'buyer'): ?>
+        <a href="/cart">🛒</a>
+        <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
+      <?php else: ?>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
+      <?php endif; ?>
+      <a href="/logout">Keluar</a>
     <?php endif; ?>
   </div>
 </nav>
