@@ -11,24 +11,38 @@ class ProductController {
         $this->productModel = new Product($this->pdo);
     }
 
-    public function showLandingPage($searchQuery = '', $perPage = 6, $page = 1) {
+    public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : $page;
+        $perPage = isset($_GET['perPage']) ? (int)$_GET['perPage'] : $perPage;
+        $searchQuery = isset($_GET['search']) ? (string)$_GET['search'] : $searchQuery;
+
         $offset = ($page - 1) * $perPage; 
-
         $products = $this->getProducts($searchQuery, $perPage, $offset);
-
         $totalProducts = $this->getTotalProducts($searchQuery);
-        $totalPages = ceil($totalProducts / $perPage);
+        $totalPages = max(1, (int)ceil($totalProducts / $perPage));
+
+        if (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json')) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'products' => $products,
+                'totalPages' => $totalPages,
+                'page' => $page,
+                'perPage' => $perPage,
+            ]);
+            return;
+        }
 
         include __DIR__ . '/../views/landing/index.php';
     }
 
+
+
     public function search($searchQuery) {
-        $perPage = $_GET['perPage'] ?? 6;
+        $perPage = $_GET['perPage'] ?? 16;
         $page = $_GET['page'] ?? 1;
         $this->showLandingPage($searchQuery, $perPage, $page);
     }
 
-    // Fetch products with search query and pagination
     private function getProducts($searchQuery, $perPage, $offset) {
         $query = "
             SELECT p.product_id, p.product_name, p.price, p.main_image_path, s.store_name
@@ -37,7 +51,6 @@ class ProductController {
             WHERE p.deleted_at IS NULL
         ";
 
-        // Add search filter if search query is provided
         if ($searchQuery) {
             $query .= " AND p.product_name LIKE :searchQuery";
         }
@@ -46,7 +59,6 @@ class ProductController {
 
         $stmt = $this->pdo->prepare($query);
         
-        // Bind values
         if ($searchQuery) {
             $stmt->bindValue(':searchQuery', "%$searchQuery%", PDO::PARAM_STR);
         }
@@ -57,7 +69,6 @@ class ProductController {
         return $stmt->fetchAll();
     }
 
-    // Get total number of products matching search query
     private function getTotalProducts($searchQuery) {
         $query = "
             SELECT COUNT(*) 
@@ -80,18 +91,18 @@ class ProductController {
         return $stmt->fetchColumn();
     }
 
-       // Show product detail page
     public function showProductDetail($productId) {
         if (!$productId) {
             echo "Produk tidak ditemukan.";
             return;
         }
 
-        // Get product details including store name
         $stmt = $this->pdo->prepare('
-            SELECT p.*, s.store_name 
+            SELECT p.*, s.store_name, s.store_description, c.name AS category_name 
             FROM product p
             JOIN store s ON p.store_id = s.store_id
+            JOIN category_item ci ON p.product_id = ci.product_id
+            JOIN category c ON ci.category_id = c.category_id
             WHERE p.product_id = :product_id AND p.deleted_at IS NULL
         ');
 
@@ -104,9 +115,9 @@ class ProductController {
             return;
         }
 
-        // Include the detail view to display the product
         include __DIR__ . '/../views/product/detail.php';
     }
+
 
     private function handleFileUpload($file, string $uploadDir = 'uploads/', string $prefix = 'prod_'): ?string {
         if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {

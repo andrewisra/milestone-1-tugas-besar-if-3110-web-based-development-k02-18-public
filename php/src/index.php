@@ -8,6 +8,7 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';  // Tambahkan ProductController
 require_once __DIR__ . '/controllers/ProfileController.php';
+require_once __DIR__ . '/controllers/CartController.php';
 
 $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -19,9 +20,10 @@ $method = $_SERVER['REQUEST_METHOD'];
 $authController = new AuthController($pdo);
 $productController = new ProductController($pdo); // Inisialisasi ProductController
 $profileController = new ProfileController($pdo);
+$cartController = new CartController($pdo);
 
 $searchQuery = $_GET['search'] ?? '';
-$perPage = $_GET['perPage'] ?? 6;
+$perPage = $_GET['perPage'] ?? 16;
 $page = $_GET['page'] ?? 1;
 
 switch ($request_uri) {
@@ -59,6 +61,22 @@ switch ($request_uri) {
 
     case '/seller/products':
         echo "Halaman Manajemen Produk (SEGERA!)"; 
+        break;
+
+        case '/cart':
+        $cartController->showCart();
+        break;
+
+    case '/cart/add':
+        $cartController->addToCart();
+        break;
+
+    case '/cart/update':
+        $cartController->updateCart();
+        break;
+
+    case '/cart/remove':
+        $cartController->removeFromCart();
         break;
 
     default:
