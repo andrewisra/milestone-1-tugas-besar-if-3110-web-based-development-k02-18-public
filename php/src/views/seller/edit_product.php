@@ -29,6 +29,22 @@ ob_start();
         </div>
 
         <div class="form-group">
+            <label>Kategori Produk (Bisa pilih lebih dari satu)</label>
+            <div class="checkbox-group">
+                <?php 
+                foreach ($all_categories as $category):
+                    $is_checked = in_array($category['category_id'], $selected_category_ids);
+                ?>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="categories[]" 
+                            value="<?= $category['category_id'] ?>"
+                            <?= $is_checked ? 'checked' : '' ?>> <?= htmlspecialchars($category['name']) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="form-group">
             <label for="price">Harga (Min Rp 1000)</label>
             <input type="number" id="price" name="price" min="1000" required
                    value="<?= (int)$product['price'] ?>">

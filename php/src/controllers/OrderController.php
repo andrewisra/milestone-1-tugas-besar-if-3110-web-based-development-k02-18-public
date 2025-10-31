@@ -25,11 +25,19 @@ class OrderController {
                 exit;
             }
             $store_id = $store['store_id'];
+
             $statusFilter = $_GET['status'] ?? 'all'; 
             $searchQuery = $_GET['search'] ?? '';
 
-            $orders = $this->orderModel->getOrdersByStoreId($store_id, $statusFilter, $searchQuery);
+            $limit = 10; 
+            $currentPage = (int)($_GET['page'] ?? 1); 
+            $offset = ($currentPage - 1) * $limit;
 
+            $totalOrders = $this->orderModel->countOrdersByStoreId($store_id, $statusFilter, $searchQuery);
+            $totalPages = ceil($totalOrders / $limit);
+
+            $orders = $this->orderModel->getOrdersByStoreId($store_id, $statusFilter, $searchQuery, $limit, $offset);
+            
             require __DIR__ . '/../views/seller/manage_orders.php';
 
         } catch (Exception $e) {

@@ -68,8 +68,37 @@ ob_start();
             ?>
         </tbody>
     </table>
-    
+    <div class="pagination">
+        <?php
+        $queryParams = [];
+        if ($currentPage > 1):
+            $queryParams['page'] = $currentPage - 1;
+        ?>
+            <a href="/seller/products?<?= http_build_query($queryParams) ?>">&laquo; Prev</a>
+        <?php
+        endif;
+
+        for ($i = 1; $i <= $totalPages; $i++):
+            $queryParams['page'] = $i;
+            $queryString = http_build_query($queryParams);
+            $activeClass = ($i == $currentPage) ? 'active' : '';
+        ?>
+            <a href="/seller/products?<?= $queryString ?>" 
+               class="btn-page <?= $activeClass ?>">
+               <?= $i ?>
+            </a>
+        <?php
+        endfor;
+        
+        if ($currentPage < $totalPages):
+            $queryParams['page'] = $currentPage + 1;
+        ?>
+            <a href="/seller/products?<?= http_build_query($queryParams) ?>">Next &raquo;</a>
+        <?php
+        endif;
+        ?>
     </div>
+</div>
 <?php
 $content = ob_get_clean();
 

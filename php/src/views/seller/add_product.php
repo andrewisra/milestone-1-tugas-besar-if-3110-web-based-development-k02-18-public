@@ -24,6 +24,21 @@ ob_start();
         </div>
 
         <div class="form-group">
+            <label>Kategori Produk (Bisa pilih lebih dari satu)</label>
+            <div class="checkbox-group">
+                <?php 
+                foreach ($all_categories as $category): 
+                ?>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="categories[]" 
+                            value="<?= $category['category_id'] ?>">
+                        <?= htmlspecialchars($category['name']) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="form-group">
             <label for="price">Harga (Min Rp 1000)</label>
             <input type="number" id="price" name="price" min="1000" required>
         </div>
@@ -38,7 +53,6 @@ ob_start();
             <input type="file" id="product_image" name="product_image" 
                    accept="image/jpeg, image/png, image/webp" required>
         </div>
-
         <hr>
 
         <div class="form-actions">
