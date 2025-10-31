@@ -68,14 +68,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.addEventListener('click', async (e) => {
+    document.addEventListener('click', async (e) => { 
         if (!e.target.classList.contains('btn-set-delivery')) {
             return;
         }
 
+        e.preventDefault(); 
+        
         const button = e.target;
         const row = button.closest('tr');
         const orderId = button.dataset.id;
+
         const daysStr = prompt(`Estimasi pengiriman (DALAM HARI)?\nContoh: 3`);
 
         if (!daysStr) {
@@ -83,18 +86,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const days = parseInt(daysStr);
-        if (isNaN(days) || days <= 0) {
+        const match = daysStr.match(/\d+/);
+        if (!match) {
             alert('Input tidak valid. Harap masukkan angka (misal: 3).');
+            return;
+        }
+        
+        const days = parseInt(match[0]);
+        if (days <= 0) {
+            alert('Input tidak valid. Angka harus lebih besar dari 0.');
             return;
         }
 
         const futureDate = new Date();
         futureDate.setDate(futureDate.getDate() + days);
-
         const deliveryTime = futureDate.toISOString().slice(0, 19).replace('T', ' ');
 
-        if (data.success) {
+        const data = await sendOrderAction('/order/set-delivery', { 
+            order_id: orderId,
+            delivery_time: deliveryTime
+        });
+
+        if (data.success) { 
             alert(data.message);
             row.querySelector('.badge').textContent = 'On Delivery';
             row.querySelector('.badge').className = 'badge status-on_delivery';

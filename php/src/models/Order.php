@@ -123,6 +123,11 @@ class Order {
             $params[] = $data['delivery_time'];
         }
 
+        if (isset($data['received_at'])) {
+            $fields[] = "received_at = ?";
+            $params[] = $data['received_at'];
+        }
+        
         if (empty($fields)) {
             return false;
         }

@@ -17,5 +17,6 @@ if (session_status() === PHP_SESSION_NONE) session_start();
   </main>
   <script src="/public/js/product-management.js"></script>
   <script src="/public/js/order-management.js"></script>
+  <script src="/public/js/order-history.js"></script>
 </body>
 </html>

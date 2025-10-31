@@ -186,6 +186,14 @@ switch ($request_uri) {
         }
         break;
 
+    case '/order/confirm-received':
+        if ($method === 'POST') {
+            $buyerOrderController->handleConfirmReceived();
+        } else {
+            http_response_code(405);
+        }
+        break;
+        
     default:
         http_response_code(404);
         echo "404 - Page Not Found";
