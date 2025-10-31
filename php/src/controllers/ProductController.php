@@ -11,7 +11,7 @@ class ProductController {
         $this->productModel = new Product($this->pdo);
     }
 
-    public function showLandingPage($searchQuery = '', $perPage = 6, $page = 1) {
+    public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
         $offset = ($page - 1) * $perPage; 
 
         $products = $this->getProducts($searchQuery, $perPage, $offset);
@@ -23,7 +23,7 @@ class ProductController {
     }
 
     public function search($searchQuery) {
-        $perPage = $_GET['perPage'] ?? 6;
+        $perPage = $_GET['perPage'] ?? 16;
         $page = $_GET['page'] ?? 1;
         $this->showLandingPage($searchQuery, $perPage, $page);
     }
@@ -87,11 +87,12 @@ class ProductController {
             return;
         }
 
-        // Get product details including store name
         $stmt = $this->pdo->prepare('
-            SELECT p.*, s.store_name 
+            SELECT p.*, s.store_name, s.store_description, c.name AS category_name 
             FROM product p
             JOIN store s ON p.store_id = s.store_id
+            JOIN category_item ci ON p.product_id = ci.product_id
+            JOIN category c ON ci.category_id = c.category_id
             WHERE p.product_id = :product_id AND p.deleted_at IS NULL
         ');
 
@@ -104,9 +105,9 @@ class ProductController {
             return;
         }
 
-        // Include the detail view to display the product
         include __DIR__ . '/../views/product/detail.php';
     }
+
 
     private function handleFileUpload($file, string $uploadDir = 'uploads/', string $prefix = 'prod_'): ?string {
         if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {

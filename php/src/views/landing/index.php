@@ -1,4 +1,6 @@
 <?php $content = ob_start(); ?>
+
+<link rel="stylesheet" href="/public/css/global.css">
 <!-- Main Landing Content -->
 <div class="landing-header">
   <h1>Selamat datang di Citrus Market</h1>
