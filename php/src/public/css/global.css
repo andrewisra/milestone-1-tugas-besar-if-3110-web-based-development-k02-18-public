@@ -8,11 +8,10 @@
   --shadow: 0 8px 24px rgba(0,0,0,.08);
 }
 
-/* Reset & Base */
 * { 
   box-sizing: border-box; 
-  margin: 0;  /* Reset margin */
-  padding: 0; /* Reset padding */
+  margin: 0; 
+  padding: 0;
 }
 body {
   font: 16px/1.5 system-ui, Segoe UI, Roboto, sans-serif;
@@ -199,11 +198,11 @@ body {
 }
 
 .product-card:hover {
-  transform: scale(1.05); /* Efek hover untuk memberi interaksi */
+  transform: scale(1.05);
 }
 
 .product-card img {
-  max-width: 100%; /* Menyesuaikan lebar gambar */
+  max-width: 100%;
   height: auto;
   object-fit: cover;
   border-radius: 10px;
@@ -336,4 +335,21 @@ body {
 
 .product-info .btn-primary:hover {
   background: var(--primary-strong);
+}
+
+
+.product-grid.loading::after {
+  content: "Memuat produk...";
+  display: block;
+  text-align: center;
+  font-style: italic;
+  color: var(--muted);
+  margin: 20px auto;
+}
+
+.no-product {
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  margin: 20px auto;
 }

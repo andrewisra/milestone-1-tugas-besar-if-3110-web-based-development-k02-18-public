@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../models/CartItem.php';  // Include CartItem model
+require_once __DIR__ . '/../models/CartItem.php';
 
 class CartController {
     private $pdo;
@@ -10,100 +10,146 @@ class CartController {
         $this->cartItemModel = new CartItem($this->pdo);
     }
 
-    // Menampilkan keranjang
-    public function showCart() {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /login');
+    private function redirect($path) {
+        header("Location: {$path}");
+        exit;
+    }
+
+    private function isAjaxRequest() {
+        return (
+            (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+            || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false)
+        );
+    }
+
+    private function jsonOrRedirect($success, $message, $redirectPath, $extra = []) {
+        if ($this->isAjaxRequest()) {
+            header('Content-Type: application/json');
+            echo json_encode(array_merge(['success' => $success, 'message' => $message], $extra));
             exit;
         }
+        $_SESSION[$success ? 'flash_success' : 'flash_error'] = $message;
+        $this->redirect($redirectPath);
+    }
 
-        // Ambil semua item di keranjang
-        $cartItems = $this->cartItemModel->getCartItems($_SESSION['user_id']);
+    public function showCart() {
+        if (empty($_SESSION['user_id'])) {
+            return $this->redirect('/login');
+        }
+
+        $userId = $_SESSION['user_id'];
+        $cartItems = $this->cartItemModel->getCartItems($userId);
         $totalPrice = $this->cartItemModel->getTotalPrice($cartItems);
 
         include __DIR__ . '/../views/cart/index.php';
     }
 
-    // Menambahkan produk ke keranjang
     public function addToCart() {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /login');
-            exit;
+        if (empty($_SESSION['user_id'])) {
+            return $this->jsonOrRedirect(false, 'Silakan login terlebih dahulu.', '/login');
         }
 
         $productId = $_POST['product_id'] ?? null;
-        $quantity = $_POST['quantity'] ?? 1;
+        $quantity  = (int)($_POST['quantity'] ?? 1);
 
-        if (!$productId || $quantity <= 0) {
-            header('Location: /cart');
-            exit;
+        if (!$productId || $quantity < 1) {
+            return $this->jsonOrRedirect(false, 'Input tidak valid.', '/cart');
         }
 
-        // Validasi dan tambahkan produk ke keranjang
         try {
             $this->cartItemModel->addItemToCart($_SESSION['user_id'], $productId, $quantity);
-            $_SESSION['flash_success'] = 'Produk berhasil ditambahkan ke keranjang.';
+            return $this->jsonOrRedirect(true, 'Produk berhasil ditambahkan ke keranjang.', '/cart');
         } catch (Exception $e) {
-            $_SESSION['flash_errors'] = [$e->getMessage()];
+            return $this->jsonOrRedirect(false, 'Terjadi kesalahan: ' . $e->getMessage(), '/cart');
         }
-
-        header('Location: /cart');
-        exit;
     }
 
-    // Mengupdate item dalam keranjang
     public function updateCart() {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /login');
-            exit;
+        if (empty($_SESSION['user_id'])) {
+            return $this->jsonOrRedirect(false, 'Silakan login.', '/login');
         }
 
         $cartItemId = $_POST['cart_item_id'] ?? null;
-        $quantity = $_POST['quantity'] ?? 1;
+        $quantity   = (int)($_POST['quantity'] ?? 1);
 
-        if (!$cartItemId || $quantity <= 0) {
-            $_SESSION['flash_errors'] = ['Invalid quantity.'];
-            header('Location: /cart');
-            exit;
+        if (!$cartItemId || $quantity < 1) {
+            return $this->jsonOrRedirect(false, 'Kuantitas tidak valid.', '/cart');
         }
 
-        // Update quantity in cart using model
         try {
             $this->cartItemModel->updateCartItem($cartItemId, $_SESSION['user_id'], $quantity);
-            $_SESSION['flash_success'] = 'Keranjang berhasil diperbarui.';
+            $items = $this->cartItemModel->getCartItems($_SESSION['user_id']);
+            $total = $this->cartItemModel->getTotalPrice($items);
+            return $this->jsonOrRedirect(true, 'Jumlah produk diperbarui.', '/cart', [
+                'total_items' => count($items),
+                'total_price' => $total
+            ]);
         } catch (Exception $e) {
-            $_SESSION['flash_errors'] = [$e->getMessage()];
+            return $this->jsonOrRedirect(false, 'Terjadi kesalahan: ' . $e->getMessage(), '/cart');
         }
-
-        header('Location: /cart');
-        exit;
     }
 
-    // Menghapus item dari keranjang
     public function removeFromCart() {
-        if (!isset($_SESSION['user_id'])) {
-            header('Location: /login');
-            exit;
+        if (empty($_SESSION['user_id'])) {
+            return $this->jsonOrRedirect(false, 'Silakan login.', '/login');
         }
 
         $cartItemId = $_POST['cart_item_id'] ?? null;
-
         if (!$cartItemId) {
-            $_SESSION['flash_errors'] = ['Invalid cart item ID.'];
-            header('Location: /cart');
-            exit;
+            return $this->jsonOrRedirect(false, 'Item tidak ditemukan.', '/cart');
         }
 
-        // Remove item from cart using model
         try {
             $this->cartItemModel->removeItemFromCart($cartItemId, $_SESSION['user_id']);
-            $_SESSION['flash_success'] = 'Produk berhasil dihapus dari keranjang.';
+            $items = $this->cartItemModel->getCartItems($_SESSION['user_id']);
+            $total = $this->cartItemModel->getTotalPrice($items);
+            return $this->jsonOrRedirect(true, 'Produk dihapus dari keranjang.', '/cart', [
+                'total_items' => count($items),
+                'total_price' => $total
+            ]);
         } catch (Exception $e) {
-            $_SESSION['flash_errors'] = [$e->getMessage()];
+            return $this->jsonOrRedirect(false, 'Gagal menghapus item: ' . $e->getMessage(), '/cart');
+        }
+    }
+
+    public function checkBalance() {
+        if (empty($_SESSION['user_id'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Silakan login terlebih dahulu.']);
+            return;
         }
 
-        header('Location: /cart');
-        exit;
+        $userId = $_SESSION['user_id'];
+        $selectedIds = isset($_POST['selected_ids']) ? explode(',', $_POST['selected_ids']) : [];
+
+        if (empty($selectedIds)) {
+            echo json_encode(['success' => false, 'message' => 'Tidak ada item yang dipilih.']);
+            return;
+        }
+
+        $placeholders = str_repeat('?,', count($selectedIds) - 1) . '?';
+        $stmt = $this->pdo->prepare("
+            SELECT SUM(p.price * ci.quantity) AS total
+            FROM cart_item ci
+            JOIN product p ON ci.product_id = p.product_id
+            WHERE ci.cart_item_id IN ($placeholders) AND ci.buyer_id = ?
+        ");
+        $stmt->execute([...$selectedIds, $userId]);
+        $total = (float)$stmt->fetchColumn();
+
+        $stmtBal = $this->pdo->prepare("SELECT balance FROM user WHERE user_id = ?");
+        $stmtBal->execute([$userId]);
+        $balance = (float)$stmtBal->fetchColumn();
+
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'enough_balance' => $balance >= $total,
+            'balance' => $balance,
+            'total' => $total
+        ]);
     }
+
+
 }
 ?>
