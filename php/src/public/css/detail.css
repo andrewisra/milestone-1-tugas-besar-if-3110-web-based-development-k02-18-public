@@ -1,0 +1,243 @@
+/* =========================
+   PRODUCT DETAIL PAGE
+   ========================= */
+
+:root {
+  --primary: #FACC15;          /* Citrus Yellow */
+  --primary-strong: #FB923C;   /* Tangerine hover */
+  --soft: #faf8ef;             /* Lemon BG */
+  --text: #1A1A1A;
+  --muted: #6B7280;
+  --radius: 14px;
+  --shadow: 0 6px 18px rgba(0,0,0,.06);
+}
+
+/* --- Layout utama --- */
+.product-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* --- Bagian gambar --- */
+.product-images {
+  flex: 1 1 380px;
+  min-width: 320px;
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid #f1f5f9;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.product-images img {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #f9fafb;
+}
+
+/* --- Info produk --- */
+.product-info {
+  flex: 1 1 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.product-info h1 {
+  font-size: 28px;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.product-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  background: #fff8e1;
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: inline-block;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* --- Deskripsi --- */
+.product-description {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid #f1f5f9;
+  box-shadow: var(--shadow);
+  padding: 14px 18px;
+}
+
+.product-description h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.product-description p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* --- Detail kecil --- */
+.product-category,
+.product-stock {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* --- Info toko --- */
+.store-info {
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+}
+
+.store-info h3 {
+  margin-top: 0;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.store-info p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.store-info strong {
+  color: var(--text);
+}
+
+/* --- Form tambah ke keranjang --- */
+#add-to-cart-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.quantity-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.quantity-container button {
+  background: #f9fafb;
+  border: none;
+  font-size: 18px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  color: #4b5563;
+  transition: background-color .1s ease;
+}
+
+.quantity-container button:hover {
+  background: #f1f5f9;
+}
+
+.quantity-container input {
+  border: none;
+  width: 50px;
+  text-align: center;
+  font-size: 14px;
+  padding: 4px;
+  color: var(--text);
+}
+
+/* --- Tombol utama --- */
+.btn-primary {
+  display: inline-block;
+  text-align: center;
+  background: var(--primary);
+  color: #1a1a1a;
+  font-weight: 700;
+  border: none;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: background-color .15s ease, transform .05s ease;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--primary-strong);
+}
+
+.btn-primary:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .product-detail {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .product-images {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .product-info {
+    width: 100%;
+  }
+
+  .product-description,
+  .store-info {
+    text-align: left;
+  }
+}
+
+/* --- Toast notif --- */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 500;
+  color: white;
+  z-index: 9999;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+  font-family: Arial, sans-serif;
+  opacity: 0.95;
+  animation: fadeIn .3s ease;
+}
+.toast.success { background-color: #22c55e; }
+.toast.error { background-color: #ef4444; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 0.95; transform: translateY(0); }
+}

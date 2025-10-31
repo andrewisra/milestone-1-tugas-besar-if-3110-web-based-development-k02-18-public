@@ -1,4 +1,5 @@
 <?php $content = ob_start(); ?>
+<link rel="stylesheet" href="/public/css/detail.css">
 
 <div class="product-detail">
   <div class="product-images">

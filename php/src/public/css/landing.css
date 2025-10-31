@@ -1,0 +1,284 @@
+/* =========================
+   LANDING PAGE STYLES (LEFT-ALIGNED, FIXED CARD SIZE)
+   ========================= */
+
+:root {
+  --primary: #FACC15;          /* Citrus Yellow */
+  --primary-strong: #FB923C;   /* Tangerine (hover/active) */
+  --soft: #faf8ef;             /* Lemon BG */
+  --text: #1A1A1A;             /* Dark */
+  --muted: #6B7280;            /* Muted */
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+
+/* --- Base --- */
+body {
+  color: var(--text);
+  background: #fff;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Header --- */
+.landing-header {
+  background: linear-gradient(180deg, var(--soft), #fff);
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.landing-header h1 {
+  font-size: clamp(24px, 3.2vw, 40px);
+  margin: 0 0 10px;
+  letter-spacing: -0.5px;
+}
+
+.landing-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(14px, 1.8vw, 16px);
+}
+
+/* --- Section --- */
+.product-section {
+  padding: 28px 20px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.section-header h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+/* --- Per-page form --- */
+.per-page-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: calc(var(--radius) - 6px);
+  box-shadow: var(--shadow);
+}
+
+.per-page-form label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.per-page-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.per-page-form select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .35);
+}
+
+/* --- Grid Produk --- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  position: relative;
+  min-height: 240px;        /* area grid tidak runtuh saat item sedikit */
+  align-items: stretch;     /* samakan tinggi setiap kolom */
+  justify-items: start;     /* <-- left-aligned */
+  justify-content: start;   /* <-- pastikan konten nempel kiri */
+}
+
+/* Loading state */
+.product-grid.loading::after {
+  content: "Memuat produk…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,.8);
+  backdrop-filter: blur(2px);
+  border-radius: var(--radius);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* --- Kartu Produk --- */
+.product-card {
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;        /* isi penuh tinggi kolom grid */
+  min-height: 340px;   /* kunci tinggi minimum agar stabil */
+  max-width: 260px;    /* cegah melebar saat item sedikit */
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.10);
+  border-color: #e5e7eb;
+}
+
+.product-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #f8fafc;
+}
+
+.product-details {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price {
+  margin: 2px 0 0;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.product-store {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* --- Tombol --- */
+.btn-buy {
+  margin-top: auto; /* dorong tombol ke bawah */
+  display: inline-block;
+  text-align: center;
+  background: var(--primary);
+  color: #1a1a1a;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color .15s ease, transform .05s ease;
+}
+
+.btn-buy:hover {
+  background: var(--primary-strong);
+}
+
+.btn-buy:active {
+  transform: translateY(1px);
+}
+
+/* --- Pagination --- */
+.pagination {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.pagination a {
+  display: inline-block;
+  min-width: 40px;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .05s ease;
+}
+
+.pagination a:hover {
+  border-color: var(--primary);
+}
+
+.pagination a.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  font-weight: 800;
+}
+
+.pagination a:active {
+  transform: translateY(1px);
+}
+
+/* --- States --- */
+.no-product,
+.error {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+  font-weight: 600;
+}
+
+/* --- Responsive tweaks --- */
+@media (max-width: 640px) {
+  .product-section {
+    padding: 20px 14px 36px;
+  }
+  .section-header {
+    align-items: flex-start;
+  }
+  .per-page-form {
+    box-shadow: none;
+    padding: 0;
+    background: transparent;
+  }
+  .product-card {
+    max-width: 100%; /* full width di mobile */
+  }
+}
+
+/* --- Focus ring A11Y --- */
+.pagination a:focus-visible,
+.per-page-form select:focus-visible,
+.btn-buy:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .45);
+  border-color: var(--primary);
+}
