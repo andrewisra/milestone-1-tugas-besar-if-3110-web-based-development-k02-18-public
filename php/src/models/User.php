@@ -22,4 +22,17 @@ class User {
     $stmt = $pdo->prepare('UPDATE store SET store_name=?, store_description=?, store_logo_path=?, updated_at=NOW() WHERE user_id=?');
     $stmt->execute([$in['store_name'], $in['bio'], $in['shop_logo'], $userId]);
   }
+
+  public static function updateBalance(PDO $pdo, int $userId, int $amount): bool {
+    $sql = "UPDATE users SET balance = balance + ? WHERE user_id = ?";
+    $stmt = $pdo->prepare($sql);
+    
+    return $stmt->execute([$amount + 0, $userId]);
+  }
+
+  public static function getUserDetails(PDO $pdo, int $userId): ?array {
+        $stmt = $pdo->prepare('SELECT name, email, address, balance FROM users WHERE user_id = ?');
+        $stmt->execute([$userId]);
+        return $stmt->fetch() ?: null;
+    }
 }

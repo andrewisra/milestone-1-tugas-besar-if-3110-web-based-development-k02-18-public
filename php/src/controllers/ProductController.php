@@ -235,5 +235,181 @@ class ProductController {
             exit;
         }
     }
+
+    public function showProductManagement() {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+        
+        if ($_SESSION['role'] !== 'seller') {
+            header('Location: /home');
+            exit;
+        }
+
+        try {
+            $store = Store::findByUserId($this->pdo, (int)$_SESSION['user_id']);
+            
+            if (!$store) {
+                $_SESSION['flash_errors'] = ['Toko Anda tidak ditemukan.'];
+                header('Location: /dashboard');
+                exit;
+            }
+            $store_id = $store['store_id'];
+
+            $products = $this->productModel->getProductsByStoreId($store_id);
+            require __DIR__ . '/../views/seller/manage_products.php';
+
+        } catch (Exception $e) {
+            $_SESSION['flash_errors'] = ['Terjadi kesalahan: ' . $e->getMessage()];
+            header('Location: /dashboard'); 
+            exit;
+        }
+    }
+
+    public function handleDeleteProduct() {
+        if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'seller') {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Method Not Allowed.']);
+            exit;
+        }
+        
+        $data = json_decode(file_get_contents('php://input'), true);
+        $product_id = $data['product_id'] ?? null;
+
+        if (!$product_id) {
+            http_response_code(400); 
+            echo json_encode(['success' => false, 'message' => 'Product ID tidak ada.']);
+            exit;
+        }
+
+        try {
+            $store = Store::findByUserId($this->pdo, (int)$_SESSION['user_id']);
+            $product = $this->productModel->getProductById((int)$product_id);
+
+            if (!$product || $product['store_id'] !== $store['store_id']) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Anda tidak berhak menghapus produk ini.']);
+                exit;
+            }
+
+            $this->productModel->deleteProduct((int)$product_id);
+
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'message' => 'Produk berhasil dihapus.']);
+            exit;
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+            exit;
+        }
+    }
+
+    public function showEditForm() {
+        if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'seller') {
+            header('Location: /login');
+            exit;
+        }
+
+        $product_id = $_GET['id'] ?? null;
+        if (!$product_id) {
+            http_response_code(400);
+            echo "Product ID tidak ada.";
+            exit;
+        }
+
+        try {
+            $product = $this->productModel->getProductById((int)$product_id);
+
+            $store = Store::findByUserId($this->pdo, (int)$_SESSION['user_id']);
+            
+            if (!$product || $product['store_id'] !== $store['store_id']) {
+                http_response_code(403);
+                echo "Anda tidak berhak mengedit produk ini.";
+                exit;
+            }
+
+            require __DIR__ . '/../views/seller/edit_product.php';
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo "Terjadi kesalahan: " . $e->getMessage();
+            exit;
+        }
+    }
+
+    public function handleEditProduct() {
+        if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'seller') {
+            header('Location: /login');
+            exit;
+        }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+
+        try {
+            $product_id = (int)($_POST['product_id'] ?? 0);
+            $name = trim($_POST['product_name'] ?? '');
+            $desc = trim($_POST['description'] ?? '');
+            $price = (int)($_POST['price'] ?? 0);
+            $stock = (int)($_POST['stock'] ?? 0);
+            $imageFile = $_FILES['product_image'] ?? null;
+
+            $errors = [];
+            if (strlen($name) === 0 || strlen($name) > 200) $errors[] = 'Nama produk wajib diisi (maks 200 karakter).';
+            if (strlen($desc) > 1000) $errors[] = 'Deskripsi terlalu panjang (maks 1000 karakter).';
+            if ($price < 1000) $errors[] = 'Harga minimal Rp 1000.';
+            if ($stock < 0) $errors[] = 'Stok minimal 0.';
+            if (!$product_id) $errors[] = 'ID Produk tidak valid.';
+
+            $store = Store::findByUserId($this->pdo, (int)$_SESSION['user_id']);
+            $product = $this->productModel->getProductById($product_id);
+            
+            if (!$product || $product['store_id'] !== $store['store_id']) {
+                $errors[] = 'Anda tidak berhak mengedit produk ini.';
+            }
+
+            if (!empty($errors)) {
+                $_SESSION['flash_errors'] = $errors;
+                header("Location: /product/edit?id=" . $product_id); 
+                exit;
+            }
+
+            $data = [
+                'name' => $name,
+                'description' => $desc,
+                'price' => $price,
+                'stock' => $stock
+            ];
+
+            if (isset($imageFile) && $imageFile['error'] === UPLOAD_ERR_OK) {
+                $dbPath = $this->handleFileUpload($imageFile, 'uploads/products/', 'prod_');
+                if ($dbPath) {
+                    $data['image_path'] = $dbPath;
+                } else {
+                    throw new Exception('Gagal memproses upload file baru.');
+                }
+            }
+
+            $this->productModel->updateProduct($product_id, $data);
+
+            $_SESSION['flash_success'] = 'Produk berhasil diperbarui!';
+            header('Location: /seller/products');
+            exit;
+
+        } catch (Exception $e) {
+            $_SESSION['flash_errors'] = ['Terjadi kesalahan: ' . $e->getMessage()];
+            header("Location: /product/edit?id=" . $product_id);
+            exit;
+        }
+    }
 }
 ?>

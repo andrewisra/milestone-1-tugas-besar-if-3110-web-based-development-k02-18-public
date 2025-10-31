@@ -137,7 +137,7 @@ class CartController {
         $stmt->execute([...$selectedIds, $userId]);
         $total = (float)$stmt->fetchColumn();
 
-        $stmtBal = $this->pdo->prepare("SELECT balance FROM user WHERE user_id = ?");
+        $stmtBal = $this->pdo->prepare("SELECT balance FROM users WHERE user_id = ?");
         $stmtBal->execute([$userId]);
         $balance = (float)$stmtBal->fetchColumn();
 

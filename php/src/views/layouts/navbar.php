@@ -14,6 +14,7 @@
       <?php if ($_SESSION['role'] === 'buyer'): ?>
         <a href="/cart">🛒</a>
         <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
+        <a href="/order-history">Pesanan Saya</a>
       <?php else: ?>
         <a href="/dashboard">Dashboard</a>
         <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
