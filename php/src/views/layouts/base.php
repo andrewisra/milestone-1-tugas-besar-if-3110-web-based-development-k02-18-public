@@ -15,5 +15,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
   <main>
     <?= $content ?? '' ?>
   </main>
+  <script src="/public/js/product-management.js"></script>
+  <script src="/public/js/order-management.js"></script>
 </body>
 </html>

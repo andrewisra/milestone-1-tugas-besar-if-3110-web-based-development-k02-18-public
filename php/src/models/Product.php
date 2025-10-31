@@ -22,11 +22,25 @@ class Product {
     }
 
     public function getProductsByStoreId(int $storeId) {
-        $stmt = $this->pdo->prepare("
-            SELECT * FROM product 
-            WHERE store_id = ? AND deleted_at IS NULL
-            ORDER BY created_at DESC
-        ");
+        $sql = "
+            SELECT 
+                p.*, 
+                GROUP_CONCAT(c.name SEPARATOR ', ') as categories
+            FROM 
+                product p
+            LEFT JOIN 
+                category_item ci ON p.product_id = ci.product_id
+            LEFT JOIN 
+                category c ON ci.category_id = c.category_id
+            WHERE 
+                p.store_id = ? AND p.deleted_at IS NULL
+            GROUP BY 
+                p.product_id
+            ORDER BY 
+                p.created_at DESC
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$storeId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -91,6 +105,36 @@ class Product {
         $stmt = $this->pdo->prepare($sql);
         
         return $stmt->execute([$productId]);
+    }
+
+    public function countByStoreId(int $storeId): int {
+        $sql = "SELECT COUNT(product_id) 
+                FROM product 
+                WHERE store_id = ? AND deleted_at IS NULL";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$storeId]);
+        
+        return (int)$stmt->fetchColumn(); 
+    }
+
+    public function countLowStockByStoreId(int $storeId, int $stockLimit = 10): int {
+        $sql = "SELECT COUNT(product_id) 
+                FROM product 
+                WHERE store_id = ? 
+                  AND stock < ? 
+                  AND deleted_at IS NULL";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$storeId, $stockLimit]);
+        
+        return (int)$stmt->fetchColumn();
+    }
+
+    public function decreaseStock(int $productId, int $quantityToDecrease): bool {
+        $sql = "UPDATE product SET stock = stock - ? WHERE product_id = ?";
+        $stmt = $this->pdo->prepare($sql);
+        return $stmt->execute([$quantityToDecrease, $productId]);
     }
 }
 ?>
