@@ -77,4 +77,11 @@ class Store {
     $stmt->execute();
     return $stmt->fetchAll();
   }
+
+  public static function addBalance(PDO $pdo, int $storeId, int $amount): bool {
+    $sql = "UPDATE store SET balance = balance + ? WHERE store_id = ?";
+    $stmt = $pdo->prepare($sql);
+    
+    return $stmt->execute([$amount + 0, $storeId]);
+  }
 }

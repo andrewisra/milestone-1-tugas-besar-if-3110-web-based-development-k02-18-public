@@ -10,6 +10,23 @@ ob_start();
     <p>Kelola order yang masuk ke toko Anda.</p>
 
     <div class="filter-search-bar">
+        <form action="/seller/orders" method="GET" class="per-page-form">
+            <input type="hidden" name="status" value="<?= htmlspecialchars($statusFilter) ?>">
+            <input type="hidden" name="search" value="<?= htmlspecialchars($searchQuery) ?>">
+
+            <label for="limit">Tampilkan:</label>
+            <select name="limit" id="limit" onchange="this.form.submit()">
+                <?php 
+                $limits = [4, 8, 12, 16, 20];
+                foreach ($limits as $val): 
+                ?>
+                    <option value="<?= $val ?>" <?= ($limit == $val) ? 'selected' : '' ?>>
+                        <?= $val ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <label for="limit">per halaman</label>
+        </form>
         <form action="/seller/orders" method="GET" class="search-form">
             <input type="text" name="search" placeholder="Cari Order ID / Nama Buyer" 
                    value="<?= htmlspecialchars($searchQuery) ?>">
@@ -133,7 +150,9 @@ ob_start();
         if (!empty($searchQuery)) {
             $queryParams['search'] = $searchQuery;
         }
-        
+        if ($limit != 10) { 
+            $queryParams['limit'] = $limit;
+        }
         if ($currentPage > 1):
             $queryParams['page'] = $currentPage - 1;
         ?>

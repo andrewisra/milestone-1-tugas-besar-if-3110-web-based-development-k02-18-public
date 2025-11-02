@@ -130,11 +130,11 @@ class AuthController {
     }
 
     public function login(): void {
-        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
-            include __DIR__ . '/../views/auth/login.php';
-            return;
-        }
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                  $_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
+                  include __DIR__ . '/../views/auth/login.php';
+                  return;
+            }
 
         if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
             http_response_code(403); exit('Invalid token');
@@ -163,12 +163,37 @@ class AuthController {
         session_regenerate_id(true);
         $_SESSION['user_id']    = (int)$user['user_id'];
         $_SESSION['name']       = $user['name'];
-        $_SESSION['role']       = strtolower($user['role']);
+        $role = strtolower($user['role']);
+        $_SESSION['role']       = $role;
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        $_SESSION['balance']    = $user['balance'] ?? 0;
-        
-        header('Location: ' . ($user['role'] === 'SELLER' ? '/dashboard' : '/home'));
+
+        try {
+          if ($role === 'seller') {
+              $store = Store::findByUserId($this->pdo, (int)$user['user_id']);
+              
+              if (!$store) {
+                  $_SESSION['flash_errors'] = ['Akun seller Anda tidak terdaftar dengan benar. Hubungi admin.'];
+                  header('Location: /login');
+                  exit; 
+              }
+              
+              $_SESSION['balance'] = $store['balance'] ?? 0;
+              
+              header('Location: /dashboard');
+              exit;
+              
+          } else {
+              $_SESSION['balance'] = (int)$user['balance'];
+              
+              header('Location: /home');
+              exit;
+          }
+    } catch (Exception $e) {
+        $_SESSION['flash_errors'] = ['Terjadi error saat login: ' . $e->getMessage()];
+        header('Location: /login');
+        exit;
     }
+  }
 
     public function logout(): void {
         if (session_status() === PHP_SESSION_NONE) {

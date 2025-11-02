@@ -30,7 +30,7 @@ class Order {
         return (float)$total;
     }
 
-    public function getOrdersByStoreId(int $storeId, string $statusFilter = 'all', string $searchQuery = '', int $limit, int $offset): array {
+    public function getOrdersByStoreId(int $storeId, int $limit, int $offset, string $statusFilter = 'all', string $searchQuery = ''): array {
         $sql = "
             SELECT 
                 o.*, 

@@ -124,24 +124,36 @@ class ProductController {
     }
 
 
-    public function showProductDetail($productId) {
+public function showProductDetail($productId) {
         if (!$productId) {
             echo "Produk tidak ditemukan.";
             return;
         }
 
         $stmt = $this->pdo->prepare('
-            SELECT p.*, s.store_name, s.store_description, c.name AS category_name 
+            SELECT 
+                p.*, 
+                s.store_name, 
+                s.store_description,
+                cat.categories  -- Ambil hasil dari subquery
             FROM product p
             JOIN store s ON p.store_id = s.store_id
-            JOIN category_item ci ON p.product_id = ci.product_id
-            JOIN category c ON ci.category_id = c.category_id
+            
+            LEFT JOIN (
+                SELECT 
+                    ci.product_id, 
+                    GROUP_CONCAT(c.name SEPARATOR ", ") as categories
+                FROM category_item ci
+                JOIN category c ON ci.category_id = c.category_id
+                GROUP BY ci.product_id
+            ) AS cat ON p.product_id = cat.product_id
+            
             WHERE p.product_id = :product_id AND p.deleted_at IS NULL
         ');
 
         $stmt->execute(['product_id' => $productId]);
-
         $product = $stmt->fetch();
+        // ------------------------------------------
 
         if (!$product) {
             echo "Produk tidak ditemukan.";
@@ -288,7 +300,7 @@ class ProductController {
             }
             $store_id = $store['store_id'];
 
-            $limit = 10; 
+            $limit = (int)($_GET['limit'] ?? 10); 
             $currentPage = (int)($_GET['page'] ?? 1);
             $offset = ($currentPage - 1) * $limit;
 

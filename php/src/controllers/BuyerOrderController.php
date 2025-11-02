@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/Order.php';
+require_once __DIR__ . '/../models/Store.php';
 
 class BuyerOrderController {
     private $pdo;
@@ -40,29 +41,25 @@ class BuyerOrderController {
     public function handleConfirmReceived() {
         header('Content-Type: application/json');
         
+        $this->pdo->beginTransaction();
+
         try {
             if (empty($_SESSION['user_id']) || $_SESSION['role'] !== 'buyer') {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
-                exit;
+                throw new Exception('Akses ditolak.', 403);
             }
 
             $data = json_decode(file_get_contents('php://input'), true);
             $order_id = $data['order_id'] ?? null;
 
             if (!$order_id) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Order ID tidak ada.']);
-                exit;
+                throw new Exception('Order ID tidak ada.', 400);
             }
 
             $buyer_id = (int)$_SESSION['user_id'];
             $order = $this->orderModel->getOrderById((int)$order_id);
 
             if (!$order || $order['buyer_id'] !== $buyer_id || $order['status'] !== 'on_delivery') {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Anda tidak berhak mengonfirmasi order ini.']);
-                exit;
+                throw new Exception('Anda tidak berhak mengonfirmasi order ini.', 403);
             }
 
             $updateData = [
@@ -70,11 +67,20 @@ class BuyerOrderController {
                 'received_at' => date('Y-m-d H:i:s')
             ];
             $this->orderModel->updateOrder((int)$order_id, $updateData);
-            echo json_encode(['success' => true, 'message' => 'Pesanan telah dikonfirmasi diterima.']);
+            Store::addBalance($this->pdo, (int)$order['store_id'], (int)$order['total_price']);
+
+            $this->pdo->commit();
+
+            echo json_encode(['success' => true, 'message' => 'Pesanan telah dikonfirmasi diterima. Saldo telah diteruskan ke seller.']);
             exit;
 
         } catch (Exception $e) {
-            http_response_code(500);
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            $code = $e->getCode() >= 400 ? $e->getCode() : 500;
+            http_response_code($code);
+            
             echo json_encode(['success' => false, 'message' => $e->getMessage()]);
             exit;
         }

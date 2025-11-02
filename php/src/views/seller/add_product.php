@@ -19,8 +19,11 @@ ob_start();
         </div>
 
         <div class="form-group">
-            <label for="description">Deskripsi (Maks 1000 karakter)</label>
-            <textarea id="description" name="description" rows="5" maxlength="1000"></textarea>
+            <label for="description-editor">Deskripsi (Maks 1000 karakter)</label>
+
+            <div id="description-editor" style="background: #fff; border-radius: 10px;"></div>
+
+            <input type="hidden" id="description" name="description">
         </div>
 
         <div class="form-group">

@@ -13,10 +13,10 @@
 
     <div class="product-description">
       <h3>Deskripsi:</h3>
-      <p><?= nl2br(htmlspecialchars($product['description'])) ?></p>
+      <p><?= $product['description'] #Bahaya, butuh di purify pake library eksternal kayak html purifier?> </p>  
     </div>
 
-    <p class="product-category">Kategori: <?= htmlspecialchars($product['category_name']) ?></p>
+    <p class="product-category">Kategori: <?= htmlspecialchars($product['categories'] ?? 'Belum ada kategori') ?></p>
     <p class="product-stock">Stok Tersedia: <?= $product['stock'] ?></p>
 
     <div class="store-info">

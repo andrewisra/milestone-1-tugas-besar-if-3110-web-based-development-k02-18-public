@@ -29,14 +29,14 @@ class OrderController {
             $statusFilter = $_GET['status'] ?? 'all'; 
             $searchQuery = $_GET['search'] ?? '';
 
-            $limit = 10; 
+            $limit = (int)($_GET['limit'] ?? 10); 
             $currentPage = (int)($_GET['page'] ?? 1); 
             $offset = ($currentPage - 1) * $limit;
 
             $totalOrders = $this->orderModel->countOrdersByStoreId($store_id, $statusFilter, $searchQuery);
             $totalPages = ceil($totalOrders / $limit);
 
-            $orders = $this->orderModel->getOrdersByStoreId($store_id, $statusFilter, $searchQuery, $limit, $offset);
+            $orders = $this->orderModel->getOrdersByStoreId($store_id, $limit, $offset, $statusFilter, $searchQuery);
             
             require __DIR__ . '/../views/seller/manage_orders.php';
 

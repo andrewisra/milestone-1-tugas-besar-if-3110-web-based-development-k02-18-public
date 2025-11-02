@@ -15,7 +15,7 @@ class DashboardController {
     }
 
     public function showDashboard() {
-        if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'seller') {
+        if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'seller') {
             header('Location: /login');
             exit;
         }

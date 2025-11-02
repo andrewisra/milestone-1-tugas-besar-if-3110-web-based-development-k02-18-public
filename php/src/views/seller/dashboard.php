@@ -42,13 +42,15 @@ ob_start();
 
     <hr>
 
-    <h2>Aksi Cepat</h2>
-    <div class="action-buttons">
+    <h2>Action</h2>
+    <div class="action-buttons">        
         <a href="/seller/products" class="btn btn-primary">Kelola Produk</a>
         
         <a href="/product/add" class="btn btn-primary">Tambah Produk Baru</a>
         
         <a href="/seller/orders" class="btn btn-secondary">Lihat Orders</a>
+
+        
     </div>
 
 </div>
