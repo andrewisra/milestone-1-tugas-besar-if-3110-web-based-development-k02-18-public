@@ -14,6 +14,8 @@ require_once __DIR__ . '/controllers/OrderController.php';
 require_once __DIR__ . '/controllers/CheckoutController.php';
 require_once __DIR__ . '/controllers/BuyerOrderController.php';
 require_once __DIR__ . '/controllers/BalanceController.php';
+require_once __DIR__ . '/controllers/StoreController.php';
+
 
 $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -199,7 +201,17 @@ switch ($request_uri) {
         $controller = new BalanceController($pdo);
         $controller->topUp();
         break;
-        
+
+    case '/store':
+        if ($method === 'GET') {
+            $controller = new StoreController($pdo);
+            $controller->showStoreProfile();
+        } else {
+            http_response_code(405);
+            echo "Method Not Allowed";
+        }
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

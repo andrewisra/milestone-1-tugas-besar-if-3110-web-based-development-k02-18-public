@@ -1,0 +1,205 @@
+/* =========================
+   STORE PROFILE PAGE STYLES
+   ========================= */
+
+:root {
+  --primary: #FACC15;          /* Citrus Yellow */
+  --primary-strong: #FB923C;   /* Tangerine (hover) */
+  --soft: #faf8ef;             /* Lemon BG */
+  --text: #1A1A1A;
+  --muted: #6B7280;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+
+/* Container utama */
+.store-container {
+  max-width: 1200px;
+  margin: 28px auto 48px;
+  padding: 0 20px;
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+}
+
+/* Header toko */
+.store-header {
+  background: linear-gradient(180deg, var(--soft), #fff);
+  border: 1px solid #f1f5f9;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 22px;
+}
+
+.store-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -0.3px;
+}
+
+.store-header .store-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* Info pemilik */
+.store-info {
+  margin-top: 18px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+}
+
+.store-info h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.store-info p {
+  margin: 4px 0;
+  color: #0f172a;
+}
+
+.store-info p strong {
+  font-weight: 700;
+}
+
+/* Divider */
+.store-container hr {
+  border: none;
+  height: 1px;
+  background: #f1f5f9;
+  margin: 22px 0;
+}
+
+/* Produk toko */
+.store-products h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+/* Grid produk (konsisten dengan landing) */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  justify-items: start;   /* left-aligned */
+}
+
+/* Kartu produk */
+.product-card {
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 332px;
+  max-width: 260px; /* cegah melebar saat item sedikit */
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.10);
+  border-color: #e5e7eb;
+}
+
+.product-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #f8fafc;
+}
+
+/* Detail dalam kartu */
+.product-details {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-details h3 {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-price {
+  margin: 0;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.product-category {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Tombol lihat detail */
+.btn-view {
+  margin-top: auto;
+  display: inline-block;
+  text-align: center;
+  background: var(--primary);
+  color: #1a1a1a;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color .15s ease, transform .05s ease;
+}
+
+.btn-view:hover {
+  background: var(--primary-strong);
+}
+
+.btn-view:active {
+  transform: translateY(1px);
+}
+
+/* State kosong */
+.no-products {
+  margin: 10px 0 0;
+  padding: 18px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: var(--radius);
+  color: #9a3412;
+  font-weight: 600;
+}
+
+/* Fokus untuk aksesibilitas */
+.btn-view:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, .45);
+  border-color: var(--primary);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .store-header {
+    padding: 20px 16px;
+  }
+
+  .store-info {
+    padding: 16px;
+  }
+
+  .product-card {
+    max-width: 100%;
+    min-height: 0;
+  }
+}
