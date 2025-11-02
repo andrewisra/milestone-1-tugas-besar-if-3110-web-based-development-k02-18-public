@@ -44,52 +44,82 @@ class ProductController {
     }
 
     private function getProducts($searchQuery, $perPage, $offset) {
+        $perPage = (int)$perPage;
+        $offset  = (int)$offset;
+
         $query = "
-            SELECT p.product_id, p.product_name, p.price, p.main_image_path, s.store_name
+            SELECT 
+                DISTINCT p.product_id,
+                p.product_name,
+                p.price,
+                p.main_image_path,
+                s.store_name
             FROM product p
             JOIN store s ON p.store_id = s.store_id
+            LEFT JOIN category_item ci ON ci.product_id = p.product_id
+            LEFT JOIN category c ON c.category_id = ci.category_id
             WHERE p.deleted_at IS NULL
         ";
 
         if ($searchQuery) {
-            $query .= " AND p.product_name LIKE :searchQuery";
+            $query .= "
+                AND (
+                    p.product_name LIKE :pname 
+                    OR s.store_name LIKE :sname 
+                    OR c.name LIKE :cname
+                )
+            ";
         }
 
-        $query .= " LIMIT :perPage OFFSET :offset";
+        $query .= " LIMIT {$perPage} OFFSET {$offset}";
 
         $stmt = $this->pdo->prepare($query);
-        
-        if ($searchQuery) {
-            $stmt->bindValue(':searchQuery', "%$searchQuery%", PDO::PARAM_STR);
-        }
-        $stmt->bindValue(':perPage', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
 
+        if ($searchQuery) {
+            $like = "%{$searchQuery}%";
+            $stmt->bindValue(':pname', $like, PDO::PARAM_STR);
+            $stmt->bindValue(':sname', $like, PDO::PARAM_STR);
+            $stmt->bindValue(':cname', $like, PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
         return $stmt->fetchAll();
     }
 
+
     private function getTotalProducts($searchQuery) {
         $query = "
-            SELECT COUNT(*) 
+            SELECT COUNT(DISTINCT p.product_id)
             FROM product p
             JOIN store s ON p.store_id = s.store_id
+            LEFT JOIN category_item ci ON ci.product_id = p.product_id
+            LEFT JOIN category c ON c.category_id = ci.category_id
             WHERE p.deleted_at IS NULL
         ";
 
         if ($searchQuery) {
-            $query .= " AND p.product_name LIKE :searchQuery";
+            $query .= "
+                AND (
+                    p.product_name LIKE :pname 
+                    OR s.store_name LIKE :sname 
+                    OR c.name LIKE :cname
+                )
+            ";
         }
 
         $stmt = $this->pdo->prepare($query);
-        
-        if ($searchQuery) {
-            $stmt->bindValue(':searchQuery', "%$searchQuery%", PDO::PARAM_STR);
-        }
-        $stmt->execute();
 
+        if ($searchQuery) {
+            $like = "%{$searchQuery}%";
+            $stmt->bindValue(':pname', $like, PDO::PARAM_STR);
+            $stmt->bindValue(':sname', $like, PDO::PARAM_STR);
+            $stmt->bindValue(':cname', $like, PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
         return $stmt->fetchColumn();
     }
+
 
     public function showProductDetail($productId) {
         if (!$productId) {
