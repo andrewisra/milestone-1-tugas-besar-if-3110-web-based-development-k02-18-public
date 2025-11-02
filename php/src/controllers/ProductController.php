@@ -11,30 +11,29 @@ class ProductController {
         $this->productModel = new Product($this->pdo);
     }
 
-    public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
-        $page = isset($_GET['page']) ? (int)$_GET['page'] : $page;
-        $perPage = isset($_GET['perPage']) ? (int)$_GET['perPage'] : $perPage;
-        $searchQuery = isset($_GET['search']) ? (string)$_GET['search'] : $searchQuery;
 
-        $offset = ($page - 1) * $perPage; 
-        $products = $this->getProducts($searchQuery, $perPage, $offset);
-        $totalProducts = $this->getTotalProducts($searchQuery);
+    public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
+        // Ambil parameter GET
+        $page        = isset($_GET['page']) ? (int)$_GET['page'] : $page;
+        $perPage     = isset($_GET['perPage']) ? (int)$_GET['perPage'] : $perPage;
+        $searchQuery = isset($_GET['search']) ? trim((string)$_GET['search']) : $searchQuery;
+        $category    = $_GET['category'] ?? '';
+        $sort        = $_GET['sort'] ?? '';
+        $minPrice    = $_GET['min_price'] ?? '';
+        $maxPrice    = $_GET['max_price'] ?? '';
+
+        $offset = ($page - 1) * $perPage;
+
+        // Ambil data produk dan totalnya
+        $products = $this->getProducts($searchQuery, $category, $minPrice, $maxPrice, $sort, $perPage, $offset);
+        $totalProducts = $this->getTotalProducts($searchQuery, $category, $minPrice, $maxPrice);
         $totalPages = max(1, (int)ceil($totalProducts / $perPage));
 
-        if (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json')) {
-            header('Content-Type: application/json');
-            echo json_encode([
-                'products' => $products,
-                'totalPages' => $totalPages,
-                'page' => $page,
-                'perPage' => $perPage,
-            ]);
-            return;
-        }
+        // Ambil daftar kategori
+        $categories = $this->getAllCategories();
 
         include __DIR__ . '/../views/landing/index.php';
     }
-
 
 
     public function search($searchQuery) {
@@ -43,7 +42,7 @@ class ProductController {
         $this->showLandingPage($searchQuery, $perPage, $page);
     }
 
-    private function getProducts($searchQuery, $perPage, $offset) {
+    private function getProducts($searchQuery, $category, $minPrice, $maxPrice, $sort, $perPage, $offset) {
         $perPage = (int)$perPage;
         $offset  = (int)$offset;
 
@@ -53,7 +52,8 @@ class ProductController {
                 p.product_name,
                 p.price,
                 p.main_image_path,
-                s.store_name
+                s.store_name,
+                p.created_at
             FROM product p
             JOIN store s ON p.store_id = s.store_id
             LEFT JOIN category_item ci ON ci.product_id = p.product_id
@@ -71,6 +71,26 @@ class ProductController {
             ";
         }
 
+        if ($category) {
+            $query .= " AND c.category_id = :category_id ";
+        }
+
+        if ($minPrice) {
+            $query .= " AND p.price >= :min_price ";
+        }
+
+        if ($maxPrice) {
+            $query .= " AND p.price <= :max_price ";
+        }
+
+        if ($sort === 'price_asc') {
+            $query .= " ORDER BY p.price ASC ";
+        } elseif ($sort === 'price_desc') {
+            $query .= " ORDER BY p.price DESC ";
+        } else {
+            $query .= " ORDER BY p.created_at DESC ";
+        }
+        
         $query .= " LIMIT {$perPage} OFFSET {$offset}";
 
         $stmt = $this->pdo->prepare($query);
@@ -81,13 +101,29 @@ class ProductController {
             $stmt->bindValue(':sname', $like, PDO::PARAM_STR);
             $stmt->bindValue(':cname', $like, PDO::PARAM_STR);
         }
+        if ($category) {
+            $stmt->bindValue(':category_id', $category, PDO::PARAM_INT);
+        }
+        if ($minPrice) {
+            $stmt->bindValue(':min_price', (int)$minPrice, PDO::PARAM_INT);
+        }
+        if ($maxPrice) {
+            $stmt->bindValue(':max_price', (int)$maxPrice, PDO::PARAM_INT);
+        }
 
+        // echo $stmt->queryString;
         $stmt->execute();
         return $stmt->fetchAll();
     }
 
+    private function getAllCategories() {
+        $query = "SELECT category_id, name FROM category ORDER BY name ASC";
+        $stmt = $this->pdo->query($query);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-    private function getTotalProducts($searchQuery) {
+
+    private function getTotalProducts($searchQuery, $category, $minPrice, $maxPrice) {
         $query = "
             SELECT COUNT(DISTINCT p.product_id)
             FROM product p
@@ -97,6 +133,7 @@ class ProductController {
             WHERE p.deleted_at IS NULL
         ";
 
+        // Tambahkan filter sama seperti di getProducts()
         if ($searchQuery) {
             $query .= "
                 AND (
@@ -107,18 +144,43 @@ class ProductController {
             ";
         }
 
-        $stmt = $this->pdo->prepare($query);
+        if ($category) {
+            $query .= " AND c.category_id = :category_id ";
+        }
 
+        if ($minPrice) {
+            $query .= " AND p.price >= :min_price ";
+        }
+
+        if ($maxPrice) {
+            $query .= " AND p.price <= :max_price ";
+        }
+
+        $stmt = $this->pdo->prepare($query);
+        
+        // Bind parameter sesuai kondisi aktif
         if ($searchQuery) {
             $like = "%{$searchQuery}%";
             $stmt->bindValue(':pname', $like, PDO::PARAM_STR);
             $stmt->bindValue(':sname', $like, PDO::PARAM_STR);
             $stmt->bindValue(':cname', $like, PDO::PARAM_STR);
         }
+        if ($category) {
+            $stmt->bindValue(':category_id', (int)$category, PDO::PARAM_INT);
+        }
+        if ($minPrice) {
+            $stmt->bindValue(':min_price', (int)$minPrice, PDO::PARAM_INT);
+        }
+        if ($maxPrice) {
+            $stmt->bindValue(':max_price', (int)$maxPrice, PDO::PARAM_INT);
+        }
+
+        // echo $stmt->queryString;
 
         $stmt->execute();
-        return $stmt->fetchColumn();
+        return (int)$stmt->fetchColumn();
     }
+
 
 
     public function showProductDetail($productId) {

@@ -124,7 +124,7 @@ INSERT INTO users (email, password, name, role, address, balance) VALUES
 ('gadgetmart@elektronik.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'GadgetMart', 'SELLER', 'Jakarta', 0),
 ('rumahunik@perabot.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Rumah Unik', 'SELLER', 'Surabaya', 0),
 ('dapurumami@alatmasak.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Dapur Umami', 'SELLER', 'Yogyakarta', 0),
-('aksesoris.in@wanita.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Aksesoris.In', 'SELLER', 'Medan', 0);
+('aksesoris.in@wanita.com', '$2y$1Q0$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Aksesoris.In', 'SELLER', 'Medan', 0);
 
 
 -- =====================================
@@ -226,3 +226,25 @@ INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtota
 (5, 10, 1, 320000, 320000);
 
 
+SELECT COUNT(DISTINCT p.product_id) 
+FROM product p 
+JOIN store s ON p.store_id = s.store_id
+LEFT JOIN category_item ci ON ci.product_id = p.product_id
+LEFT JOIN category c ON c.category_id = ci.category_id 
+WHERE p.deleted_at IS NULL 
+AND ( p.product_name LIKE :pname OR s.store_name LIKE :sname OR c.name LIKE :cname )
+
+SELECT DISTINCT 
+  p.product_id, 
+  p.product_name, 
+  p.price, 
+  p.main_image_path, 
+  s.store_name, 
+  p.created_at 
+FROM product p 
+JOIN store s ON p.store_id = s.store_id 
+LEFT JOIN category_item ci ON ci.product_id = p.product_id 
+LEFT JOIN category c ON c.category_id = ci.category_id 
+WHERE p.deleted_at IS NULL
+AND ( p.product_name LIKE :pname OR s.store_name LIKE :sname OR c.name LIKE :cname ) 
+ORDER BY p.created_at DESC LIMIT 16 OFFSET 0 
