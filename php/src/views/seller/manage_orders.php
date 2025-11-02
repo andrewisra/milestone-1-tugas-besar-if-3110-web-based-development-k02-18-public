@@ -150,7 +150,7 @@ ob_start();
         if (!empty($searchQuery)) {
             $queryParams['search'] = $searchQuery;
         }
-        if ($limit != 10) { 
+        if ($limit != 4) {
             $queryParams['limit'] = $limit;
         }
         if ($currentPage > 1):
