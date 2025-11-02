@@ -2,13 +2,10 @@
 
 <h3 align="center">Group 18</h3>
 <p align="center">
-    NimonsPedia
     <br />
-    <img width="150px" src="">
+    <img width="50%" height="50%" alt="image" src="https://github.com/user-attachments/assets/48f60c99-7a3a-4aa2-927a-f9e64ab9f912" />
     <br />
     <a href="https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k02-18">Releases</a>
-    ·
-    <a href="./doc/">Project Report and Documentation</a>
 </p>
 
 
@@ -104,71 +101,71 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
     <tr>
       <td align="center">
         <h3><b>Login</b></h3>
-        <img src="dummy-link-login.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/f66f844f-19d5-41f6-afe9-433a222f5f10" width="100%" />
       </td>
       <td align="center">
         <h3><b>Register</b></h3>
-        <img src="dummy-link-register.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/8e0be991-22d1-4e67-9ec6-b8786dc9b147" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Home</b></h3>
-        <img src="dummy-link-home.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/04832e6f-26f8-4e0e-a20e-dce1ad69d33d" width="100%" />
       </td>
       <td align="center">
         <h3><b>Detail Produk</b></h3>
-        <img src="dummy-link-detail-produk.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/9f41fcf2-8a5e-45c5-b378-1299c8b5dbe9" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Detail Store</b></h3>
-        <img src="dummy-link-detail-store.png" width="400px" />
+        <img src="dummy-link-detail-store.png" width="100%" />
       </td>
       <td align="center">
         <h3><b>Shopping Cart</b></h3>
-        <img src="dummy-link-shopping-cart.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/6d0356e9-464d-4297-909c-62eb08d940d0" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Checkout</b></h3>
-        <img src="dummy-link-checkout.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/9967f8ac-6161-4df4-9c37-b7f0e60492d1" width="100%" />
       </td>
       <td align="center">
         <h3><b>Order History</b></h3>
-        <img src="dummy-link-order-history.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/213a4a24-a7b6-4acb-b563-e0f41785281e" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Profile</b></h3>
-        <img src="dummy-link-profile.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/65d1f874-2380-4a1f-a11d-fc9f9e74762f" width="100%" />
       </td>
       <td align="center">
         <h3><b>Dashboard</b></h3>
-        <img src="dummy-link-dashboard.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/12771a3b-a092-4d20-a5a1-2d6f63547925" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Product Management</b></h3>
-        <img src="dummy-link-product-management.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/9bea21e1-79f3-4d66-a5de-4d3d66185847" width="100%" />
       </td>
       <td align="center">
         <h3><b>Add Product</b></h3>
-        <img src="dummy-link-add-product.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/15bd284f-2ab6-4758-90a3-8abb31499cfb" width="100%" />
       </td>
     </tr>
     <tr>
       <td align="center">
         <h3><b>Edit Product</b></h3>
-        <img src="dummy-link-edit-product.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/634e4f2c-7b44-4ae0-8422-59794ae58519" width="100%" />
       </td>
       <td align="center">
         <h3><b>Order Management</b></h3>
-        <img src="dummy-link-order-management.png" width="400px" />
+        <img src="https://github.com/user-attachments/assets/4c81da87-9cfd-4def-8e92-48d05de82584" width="100%" />
       </td>
     </tr>
   </table>
