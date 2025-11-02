@@ -21,7 +21,6 @@ class AuthController {
           throw new Exception('Ukuran file terlalu besar. Maksimal 5MB.');
       }
 
-      // Fix: Use the absolute path to the Docker volume mount
       $uploadPath = '/var/www/html/public/uploads/';
       if (!is_dir($uploadPath)) {
           mkdir($uploadPath, 0755, true);
@@ -35,7 +34,6 @@ class AuthController {
           throw new Exception('Gagal mengupload file.');
       }
 
-      // Return web-accessible path
       return '/public/uploads/' . $fileName;
   }
 
@@ -72,11 +70,7 @@ class AuthController {
     } elseif (preg_match('/[^a-zA-Z0-9\s]/', $name)) {
       $errors[] = 'Nama hanya boleh berisi huruf dan angka';
     }
-    if (strlen($pass) < 8) {
-      $errors[] = 'Password minimal 8 karakter';
-    } elseif (!preg_match('/[A-Z]/', $pass) || !preg_match('/[a-z]/', $pass) || !preg_match('/[0-9]/', $pass)) {
-      $errors[] = 'Password harus mengandung huruf besar, huruf kecil, dan angka';
-    }
+    $this->validatePasswordStrength($pass, $errors);
     if ($pass !== $pass2) {
       $errors[] = 'Konfirmasi password tidak sama';
     }
@@ -192,5 +186,27 @@ class AuthController {
     session_destroy();
     header('Location: /home');
     exit;
+  }
+
+  private function validatePasswordStrength(string $password, array &$errors): void {
+    if (strlen($password) < 8) {
+      $errors[] = 'Password minimal 8 karakter';
+    }
+    
+    if (!preg_match('/[A-Z]/', $password)) {
+      $errors[] = 'Password harus mengandung minimal 1 huruf besar (A-Z)';
+    }
+    
+    if (!preg_match('/[a-z]/', $password)) {
+      $errors[] = 'Password harus mengandung minimal 1 huruf kecil (a-z)';
+    }
+    
+    if (!preg_match('/[0-9]/', $password)) {
+      $errors[] = 'Password harus mengandung minimal 1 angka (0-9)';
+    }
+    
+    if (!preg_match('/[!@#$%^&*()_+\-=\[\]{};\':"\\|,.<>\/?]/', $password)) {
+      $errors[] = 'Password harus mengandung minimal 1 simbol (!@#$%^&*)';
+    }
   }
 }
