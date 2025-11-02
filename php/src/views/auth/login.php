@@ -1,4 +1,6 @@
 <?php ob_start(); ?>
+<link rel="stylesheet" href="/../public/css/auth.css">
+
 <div class="card">
   <h2>Masuk ke Nimonspedia</h2>
   <form method="POST" action="/login" enctype="multipart/form-data">
