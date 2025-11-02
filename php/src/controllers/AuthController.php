@@ -171,6 +171,7 @@ class AuthController {
     $_SESSION['name']       = $user['name'];
     $_SESSION['role']       = strtolower($user['role']);
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION['balance']    = $user['balance'] ?? 0;
     
     header('Location: ' . ($user['role'] === 'SELLER' ? '/dashboard' : '/home'));
   }

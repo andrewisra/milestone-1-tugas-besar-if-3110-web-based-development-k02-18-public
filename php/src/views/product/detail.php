@@ -1,4 +1,5 @@
 <?php $content = ob_start(); ?>
+<link rel="stylesheet" href="/public/css/detail.css">
 
 <div class="product-detail">
   <div class="product-images">
@@ -20,7 +21,11 @@
 
     <div class="store-info">
       <h3>Informasi Toko:</h3>
-      <p><strong>Nama Toko:</strong> <?= htmlspecialchars($product['store_name']) ?></p>
+      <p><strong>Nama Toko:</strong>
+        <a href="/store?id=<?= $product['store_id'] ?>" class="store-link">
+          <?= htmlspecialchars($product['store_name']) ?>
+        </a>  
+      </p>
       <p><strong>Deskripsi:</strong> <?= htmlspecialchars($product['store_description']) ?></p>
     </div>
 
