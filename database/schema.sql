@@ -129,9 +129,6 @@ INSERT INTO users (email, password, name, role, address, balance) VALUES
 ('aksesoris.in@wanita.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Aksesoris.In', 'SELLER', 'Medan', 0);
 
 
--- =====================================
--- ✅ STORE
--- =====================================
 INSERT INTO store (user_id, store_name, store_description, store_logo_path, balance) VALUES
 (4, 'Fasya Store Official', 'Koleksi atasan dan bawahan pria kekinian.', '/public/uploads/store1.jpg', 5000000),
 (5, 'GadgetMart Indonesia', 'Pusat elektronik dan aksesoris gadget terpercaya.', '/public/uploads/store2.jpg', 8200000),

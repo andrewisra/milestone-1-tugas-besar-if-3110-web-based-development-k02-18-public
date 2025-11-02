@@ -121,7 +121,7 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
     <tr>
       <td align="center">
         <h3><b>Detail Store</b></h3>
-        <img src="dummy-link-detail-store.png" width="100%" />
+        <img src="https://github.com/user-attachments/assets/c2c2d398-0812-4acd-b7fa-a439052c5d88" width="100%" />
       </td>
       <td align="center">
         <h3><b>Shopping Cart</b></h3>
@@ -243,12 +243,19 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
          <td>Kenneth Ricardo Chandra</td>
          <td align="left">
            <b>Server Side</b><br>
-           &nbsp;&nbsp;- Task 1<br>
-           &nbsp;&nbsp;- Task 2<br>
+           &nbsp;&nbsp;- Checkout flow & order processing<br>
+           &nbsp;&nbsp;- Seller dashboard & management logic<br>
+           &nbsp;&nbsp;- Product category & pagination handling<br>
            <br>
            <b>Client Side</b><br>
-           &nbsp;&nbsp;- Task 1<br>
-           &nbsp;&nbsp;- Task 2
+           &nbsp;&nbsp;- Checkout Page<br>
+           &nbsp;&nbsp;- Order History Page<br>
+           &nbsp;&nbsp;- Dashboard Page<br>
+           &nbsp;&nbsp;- Product Management Page<br>
+           &nbsp;&nbsp;- Add Product Page<br>
+           &nbsp;&nbsp;- Edit Product Page<br>
+           &nbsp;&nbsp;- Order Management Page<br>
+           &nbsp;&nbsp;- Store Detail Page
          </td>
          <td align="center">
            <div style="margin-right: 20px;">
@@ -262,9 +269,9 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
          <td>Muhammad Aditya Rahmadeni</td>
          <td align="left">
            <b>Server Side</b><br>
-           &nbsp;&nbsp;- Login<br>
-           &nbsp;&nbsp;- Register<br>
-           &nbsp;&nbsp;- Profile Edit<br>
+           &nbsp;&nbsp;- Authentication flow & session/CSRF handling<br>
+           &nbsp;&nbsp;- Profile management & validation<br>
+           &nbsp;&nbsp;- Database schema setup & seed data<br>
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Login Page<br>
@@ -283,12 +290,15 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
          <td>Andrew Isra Saputra DB</td>
          <td align="left">
            <b>Server Side</b><br>
-           &nbsp;&nbsp;- Task 1<br>
-           &nbsp;&nbsp;- Task 2<br>
+           &nbsp;&nbsp;- Landing & product browsing logic<br>
+           &nbsp;&nbsp;- Shopping cart operations<br>
+           &nbsp;&nbsp;- User balance & top-up endpoints<br>
            <br>
            <b>Client Side</b><br>
-           &nbsp;&nbsp;- Task 1<br>
-           &nbsp;&nbsp;- Task 2
+           &nbsp;&nbsp;- Home Page<br>
+           &nbsp;&nbsp;- Product Detail Page<br>
+           &nbsp;&nbsp;- Store Detail Page<br>
+           &nbsp;&nbsp;- Shopping Cart Page
          </td>
          <td align="center">
            <div style="margin-right: 20px;">
