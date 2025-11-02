@@ -15,7 +15,6 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Profile Container */
 .profile-container {
   max-width: 900px;
   margin: 0 auto;
@@ -23,7 +22,6 @@
   min-height: calc(100vh - 100px);
 }
 
-/* Profile Header */
 .profile-header {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
   border-radius: var(--radius);

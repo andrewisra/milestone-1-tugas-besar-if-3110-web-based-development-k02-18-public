@@ -174,7 +174,6 @@ body {
   color: var(--primary-strong);
 }
 
-/* Submit Button */
 .btn-submit {
   width: 100%;
   padding: 14px 24px;
@@ -286,7 +285,6 @@ body {
   border-left: 4px solid #16a34a;
 }
 
-/* Password Input with Toggle */
 .password-input-wrapper {
   position: relative;
 }
