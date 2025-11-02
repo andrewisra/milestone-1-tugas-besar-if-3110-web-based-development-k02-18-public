@@ -212,6 +212,15 @@ switch ($request_uri) {
         }
         break;
 
+    case '/profile':
+        if ($method === 'GET' || $method === 'POST') {
+            $profileController->edit();
+        } else {
+            http_response_code(405);
+            echo "Method Not Allowed";
+        }
+        break;
+
     default:
         http_response_code(404);
         echo "404 - Page Not Found";

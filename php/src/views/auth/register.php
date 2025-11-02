@@ -74,13 +74,73 @@
 
           <div class="form-group">
             <label for="password">Kata Sandi</label>
-            <input type="password" name="password" id="password" required minlength="8" placeholder="Min. 8 karakter">
-            <small>Gunakan kombinasi huruf besar, kecil, dan angka</small>
+            <div class="password-input-wrapper">
+              <input type="password" name="password" id="password" required minlength="8" placeholder="Min. 8 karakter">
+              <button type="button" class="password-toggle" data-target="password">
+                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="password-requirements">
+            <h4>Password harus memenuhi:</h4>
+            <ul id="passwordChecklist">
+              <li data-rule="length">
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Minimal 8 karakter
+              </li>
+              <li data-rule="uppercase">
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Minimal 1 huruf besar (A-Z)
+              </li>
+              <li data-rule="lowercase">
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Minimal 1 huruf kecil (a-z)
+              </li>
+              <li data-rule="number">
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Minimal 1 angka (0-9)
+              </li>
+              <li data-rule="special">
+                <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Minimal 1 simbol (!@#$%^&*)
+              </li>
+            </ul>
           </div>
 
           <div class="form-group">
             <label for="password_confirm">Konfirmasi Kata Sandi</label>
-            <input type="password" name="password_confirm" id="password_confirm" required minlength="8" placeholder="Ulangi kata sandi">
+            <div class="password-input-wrapper">
+              <input type="password" name="password_confirm" id="password_confirm" required minlength="8" placeholder="Ulangi kata sandi">
+              <button type="button" class="password-toggle" data-target="password_confirm">
+                <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span class="form-hint" id="passwordMatch"></span>
           </div>
 
           <div class="form-group">

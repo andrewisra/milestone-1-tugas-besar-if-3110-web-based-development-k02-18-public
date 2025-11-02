@@ -33,6 +33,10 @@ class CartController {
     }
 
     public function showCart() {
+        if($_SESSION['role'] !== 'buyer') {
+            header('Location: /login');
+            exit;
+        }
         if (empty($_SESSION['user_id'])) {
             return $this->redirect('/login');
         }

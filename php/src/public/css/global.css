@@ -21,11 +21,6 @@ body {
   min-height: 100vh;
 }
 
-/* ===============================
-   NAVBAR RESPONSIVE STYLES (Clean)
-   =============================== */
-
-/* Default (Desktop) */
 .nav {
   display: flex;
   align-items: center;

@@ -7,6 +7,11 @@ class StoreController {
     }
 
     public function showStoreProfile() {
+        if($_SESSION['role'] !== 'seller') {
+            header('Location: /login');
+            exit;
+        }
+
         if (!isset($_GET['id'])) {
             http_response_code(400);
             echo "ID toko tidak diberikan.";
