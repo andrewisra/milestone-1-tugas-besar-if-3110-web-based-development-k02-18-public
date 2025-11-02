@@ -1,0 +1,120 @@
+
+/* Balance styling */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+}
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: #fff;
+  padding: 24px 28px;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.15);
+  width: 90%;
+  max-width: 400px;
+  animation: fadeIn .25s ease;
+}
+
+.modal-content h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.modal-content label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.modal-content input[type="number"] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-cancel,
+.btn-confirm {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease;
+  font-size: 14px;
+}
+
+.btn-cancel {
+  background: #e5e7eb;
+  color: #374151;
+}
+.btn-cancel:hover { background: #d1d5db; }
+
+.btn-confirm {
+  background: var(--primary);
+  color: #1a1a1a;
+}
+.btn-confirm:hover { background: var(--primary-strong); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* --- Balance link style --- */
+.balance-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition: color .15s ease;
+}
+
+.balance-link:hover {
+  color: var(--primary-strong);
+}
+
+.balance-link:focus-visible {
+  outline: none;
+  text-decoration: underline;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 500;
+  color: white;
+  z-index: 9999;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+  font-family: system-ui, sans-serif;
+  opacity: 0.95;
+  animation: slideUp .3s ease;
+}
+
+.toast.success { background-color: #22c55e; }
+.toast.error { background-color: #ef4444; }
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

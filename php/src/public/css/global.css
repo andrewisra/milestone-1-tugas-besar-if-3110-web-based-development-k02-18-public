@@ -2,7 +2,7 @@
 :root {
   --primary: #FACC15;           /* Citrus Yellow */
   --primary-strong: #FB923C;    /* Tangerine (hover/active) */
-  --soft: #FFFBEA;              /* Lemon BG */
+  --soft: #faf8ef;              /* Lemon BG */
   --text: #1A1A1A;              /* Dark */
   --muted: #6B7280;             /* Muted */
   --radius: 14px;
