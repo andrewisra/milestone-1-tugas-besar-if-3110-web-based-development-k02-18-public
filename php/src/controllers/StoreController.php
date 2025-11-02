@@ -34,11 +34,10 @@ class StoreController {
             SELECT 
                 p.*, 
                 s.store_name,
-                cat.categories  -- Ambil kategori dari subquery
+                cat.categories 
             FROM product p
             JOIN store s ON p.store_id = s.store_id
 
-            -- Subquery 'tabel virtual' untuk kategori
             LEFT JOIN (
                 SELECT 
                     ci.product_id, 
@@ -50,7 +49,6 @@ class StoreController {
 
             WHERE p.store_id = :store_id AND p.deleted_at IS NULL
 
-            -- Tidak perlu GROUP BY atau DISTINCT di query utama
             ORDER BY p.created_at DESC
         ");
 
