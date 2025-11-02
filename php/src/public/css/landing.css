@@ -1,7 +1,3 @@
-/* =========================
-   LANDING PAGE STYLES (LEFT-ALIGNED, FIXED CARD SIZE)
-   ========================= */
-
 :root {
   --primary: #FACC15;          /* Citrus Yellow */
   --primary-strong: #FB923C;   /* Tangerine (hover/active) */
@@ -12,7 +8,6 @@
   --shadow: 0 8px 24px rgba(0,0,0,.08);
 }
 
-/* --- Base --- */
 body {
   color: var(--text);
   background: #fff;
@@ -25,7 +20,6 @@ img {
   height: auto;
 }
 
-/* --- Header --- */
 .landing-header {
   background: linear-gradient(180deg, var(--soft), #fff);
   padding: 48px 20px;
@@ -40,11 +34,11 @@ img {
 
 .landing-header p {
   margin: 0;
-  color: var(--muted);
+  color: var(--text);
+  opacity: .8;
   font-size: clamp(14px, 1.8vw, 16px);
 }
 
-/* --- Section --- */
 .product-section {
   padding: 28px 20px 48px;
   max-width: 1200px;
@@ -65,7 +59,6 @@ img {
   margin: 0;
 }
 
-/* --- Per-page form --- */
 .per-page-form {
   display: flex;
   align-items: center;
@@ -100,19 +93,18 @@ img {
   box-shadow: 0 0 0 3px rgba(250, 204, 21, .35);
 }
 
-/* --- Grid Produk --- */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
   position: relative;
-  min-height: 240px;        /* area grid tidak runtuh saat item sedikit */
-  align-items: stretch;     /* samakan tinggi setiap kolom */
-  justify-items: start;     /* <-- left-aligned */
-  justify-content: start;   /* <-- pastikan konten nempel kiri */
+  min-height: 240px;        
+  align-items: stretch;  
+  justify-items: start;
+  justify-content: start;
 }
 
-/* Loading state */
+
 .product-grid.loading::after {
   content: "Memuat produk…";
   position: absolute;
@@ -126,7 +118,7 @@ img {
   color: var(--muted);
 }
 
-/* --- Kartu Produk --- */
+
 .product-card {
   background: #fff;
   border: 1px solid #f1f5f9;
@@ -136,9 +128,9 @@ img {
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   display: flex;
   flex-direction: column;
-  height: 100%;        /* isi penuh tinggi kolom grid */
-  min-height: 340px;   /* kunci tinggi minimum agar stabil */
-  max-width: 260px;    /* cegah melebar saat item sedikit */
+  height: 100%;
+  min-height: 340px;
+  max-width: 260px; 
 }
 
 .product-card:hover {
@@ -243,7 +235,6 @@ img {
   transform: translateY(1px);
 }
 
-/* --- States --- */
 .no-product,
 .error {
   grid-column: 1 / -1;
@@ -256,7 +247,6 @@ img {
   font-weight: 600;
 }
 
-/* --- Responsive tweaks --- */
 @media (max-width: 640px) {
   .product-section {
     padding: 20px 14px 36px;
@@ -274,11 +264,68 @@ img {
   }
 }
 
-/* --- Focus ring A11Y --- */
 .pagination a:focus-visible,
 .per-page-form select:focus-visible,
 .btn-buy:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(250, 204, 21, .45);
   border-color: var(--primary);
+}
+
+.landing-search {
+  flex: 1;
+  max-width: 600px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  background: #f4f4f4;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.landing-search input {
+  flex: 1;
+  border: none;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  background: transparent;
+}
+
+.landing-search input:focus {
+  outline: none;
+}
+
+.landing-search button {
+  border: none;
+  background: var(--primary);
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 0 20px 20px 0; /* ujung kanan rounded, kiri rata */
+  transition: background-color .15s ease, transform .05s ease;
+}
+
+.landing-search button:hover {
+  background: var(--primary-strong);
+  color: #fff;
+}
+
+.landing-search button:active {
+  transform: translateY(1px);
+}
+
+/* Responsif biar tetep rapi di HP */
+@media (max-width: 640px) {
+  .landing-search {
+    max-width: 90%;
+    margin: 0 auto 14px;
+  }
+  .landing-search input {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+  .landing-search button {
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
 }

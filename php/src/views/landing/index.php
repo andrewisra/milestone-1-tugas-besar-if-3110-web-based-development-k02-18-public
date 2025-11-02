@@ -3,10 +3,18 @@
 <link rel="stylesheet" href="/public/css/landing.css">
 <script src="/public/js/landing.js" defer></script>
 
-<!-- Main Landing Content -->
+<!-- Header Landing: pindahkan search bar ke sini -->
 <div class="landing-header">
-  <h1>Selamat datang di Citrus Market</h1>
-  <p>Temukan produk terbaik untuk gaya hidup kamu!</p>
+  <form class="landing-search" action="/" method="get">
+    <input
+      type="text"
+      name="search"
+      placeholder="Cari produk, toko, atau kategori..."
+      value="<?= htmlspecialchars($searchQuery ?? ($_GET['search'] ?? '')) ?>">
+    <button type="submit">Cari</button>
+  </form>
+
+  <p>Temukan produk terbaik untuk gaya hidupmu!</p>
 </div>
 
 <div class="product-section">

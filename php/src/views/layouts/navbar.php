@@ -1,11 +1,11 @@
 <nav class="nav">
-  <div class="logo"><a href="/">Nimonspedia</a></div>
+  <div class="nav-left">
+    <div class="logo"><a href="/">Nimonspedia</a></div>
+  </div>
 
-  <form class="search-bar" action="/" method="get">
-    <input type="text" name="search" placeholder="Cari produk, toko, atau kategori..." 
-           value="<?= htmlspecialchars($_GET['search'] ?? '') ?>">
-    <button type="submit">Cari</button>
-  </form>
+  <div class="nav-center">
+    <div class="title"> Selamat datang di Citrus Market </div>
+  </div>
 
   <div class="nav-right">
     <?php if (!isset($_SESSION['user_id'])): ?>
@@ -32,6 +32,7 @@
   </div>
 </nav>
 
+<!-- Modal Top Up -->
 <div id="topup-modal" class="modal hidden">
   <div class="modal-content">
     <h2>Top Up Balance</h2>
