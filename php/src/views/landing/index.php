@@ -1,6 +1,6 @@
 <?php $content = ob_start(); ?>
 
-<link rel="stylesheet" href="/public/css/global.css">
+<link rel="stylesheet" href="/public/css/landing.css">
 <script src="/public/js/landing.js" defer></script>
 
 <!-- Main Landing Content -->

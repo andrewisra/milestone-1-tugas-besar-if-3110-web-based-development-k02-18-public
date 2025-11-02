@@ -35,9 +35,9 @@
                   <div class="cart-item-info">
                     <h3><?= htmlspecialchars($item['product_name']) ?></h3>
                     <p>
-                      Rp <?= number_format($item['price'], 0, ',', '.') ?> × 
+                      Rp<?= number_format($item['price'], 0, ',', '.') ?> × 
                       <span class="qty"><?= $item['quantity'] ?></span> =
-                      <strong>Rp <?= number_format($item['price'] * $item['quantity'], 0, ',', '.') ?></strong>
+                      <strong>Rp<?= number_format($item['price'] * $item['quantity'], 0, ',', '.') ?></strong>
                     </p>
                   </div>
 
@@ -62,7 +62,7 @@
         <h3>Rincian Pembelian</h3>
         <ul id="selected-items-list"></ul>
         <p><strong>Total Barang:</strong> <span id="total-items">0</span></p>
-        <p><strong>Total Harga:</strong> Rp <span id="total-price">0</span></p>
+        <p><strong>Total Harga:</strong> Rp<span id="total-price">0</span></p>
         <button id="checkout-btn" class="btn-primary checkout-btn" disabled>
             Lanjutkan ke Checkout
         </button>
@@ -75,7 +75,7 @@
   <div class="modal-content">
     <h2>Konfirmasi Checkout</h2>
     <ul id="modal-items"></ul>
-    <p><strong>Total:</strong> Rp <span id="modal-total">0</span></p>
+    <p><strong>Total:</strong> Rp<span id="modal-total">0</span></p>
     <div class="modal-actions">
       <button id="cancel-checkout" class="btn-cancel">Batal</button>
       <button id="confirm-checkout" class="btn-confirm">Konfirmasi</button>
