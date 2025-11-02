@@ -62,6 +62,8 @@ switch ($request_uri) {
     case '/dashboard':
         if ($method === 'GET') {
             $dashboardController->showDashboard();
+        } elseif ($method === 'POST') {
+            $dashboardController->handleUpdateStoreInfo();
         } else {
             http_response_code(405);
             echo "Method Not Allowed";

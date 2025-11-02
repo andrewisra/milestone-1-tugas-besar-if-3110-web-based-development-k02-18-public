@@ -24,5 +24,6 @@ if (session_status() === PHP_SESSION_NONE) session_start();
   <script src="/public/js/order-history.js"></script>
   <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>\
   <script src="/public/js/form-editor.js" defer></script> </body>
+  <script src="/public/js/dashboard.js" defer></script>
 </body>
 </html>
