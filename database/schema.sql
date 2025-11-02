@@ -88,6 +88,8 @@ CREATE TABLE order_items (
   FOREIGN KEY (product_id) REFERENCES product(product_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+
+
 CREATE INDEX idx_product_store_id ON product(store_id);
 CREATE INDEX idx_product_deleted_at ON product(deleted_at);
 CREATE INDEX idx_cart_buyer_id ON cart_item(buyer_id);

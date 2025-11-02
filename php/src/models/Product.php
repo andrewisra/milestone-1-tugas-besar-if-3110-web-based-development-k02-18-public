@@ -21,7 +21,7 @@ class Product {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getProductsByStoreId(int $storeId) {
+    public function getProductsByStoreId(int $storeId, int $limit, int $offset): array {
         $sql = "
             SELECT 
                 p.*, 
@@ -38,11 +38,28 @@ class Product {
                 p.product_id
             ORDER BY 
                 p.created_at DESC
+            LIMIT ? OFFSET ? 
         ";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(1, $storeId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
+    public function countProductsByStoreId(int $storeId): int {
+        
+        $sql = "SELECT COUNT(product_id) 
+                FROM product 
+                WHERE store_id = ? AND deleted_at IS NULL";
+        
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$storeId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        return (int)$stmt->fetchColumn(); 
     }
 
     public function getProductById(int $productId) {

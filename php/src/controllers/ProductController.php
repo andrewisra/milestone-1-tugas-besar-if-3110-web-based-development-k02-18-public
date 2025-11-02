@@ -1,14 +1,17 @@
 <?php
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/Store.php';
+require_once __DIR__ . '/../models/CategoryModel.php';
 
 class ProductController {
     private $pdo;
     private $productModel;
+    private $categoryModel;
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
         $this->productModel = new Product($this->pdo);
+        $this->categoryModel = new CategoryModel($this->pdo); 
     }
 
     public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
@@ -121,24 +124,36 @@ class ProductController {
     }
 
 
-    public function showProductDetail($productId) {
+public function showProductDetail($productId) {
         if (!$productId) {
             echo "Produk tidak ditemukan.";
             return;
         }
 
         $stmt = $this->pdo->prepare('
-            SELECT p.*, s.store_name, s.store_description, c.name AS category_name 
+            SELECT 
+                p.*, 
+                s.store_name, 
+                s.store_description,
+                cat.categories  -- Ambil hasil dari subquery
             FROM product p
             JOIN store s ON p.store_id = s.store_id
-            JOIN category_item ci ON p.product_id = ci.product_id
-            JOIN category c ON ci.category_id = c.category_id
+            
+            LEFT JOIN (
+                SELECT 
+                    ci.product_id, 
+                    GROUP_CONCAT(c.name SEPARATOR ", ") as categories
+                FROM category_item ci
+                JOIN category c ON ci.category_id = c.category_id
+                GROUP BY ci.product_id
+            ) AS cat ON p.product_id = cat.product_id
+            
             WHERE p.product_id = :product_id AND p.deleted_at IS NULL
         ');
 
         $stmt->execute(['product_id' => $productId]);
-
         $product = $stmt->fetch();
+        // ------------------------------------------
 
         if (!$product) {
             echo "Produk tidak ditemukan.";
@@ -190,6 +205,8 @@ class ProductController {
             header('Location: /home'); 
             exit;
         }
+
+        $all_categories = $this->categoryModel->getAllCategories();
 
         require __DIR__ . '/../views/seller/add_product.php';
     }
@@ -254,7 +271,9 @@ class ProductController {
                 'image_path' => $dbPath
             ];
 
-            $this->productModel->createProduct($data);
+            $product_id = $this->productModel->createProduct($data);
+            $selected_categories = $_POST['categories'] ?? [];
+            $this->categoryModel->setProductCategories((int)$product_id, $selected_categories);
             $_SESSION['flash_success'] = 'Produk berhasil ditambahkan!';
             header('Location: /seller/products');
             exit;
@@ -267,19 +286,13 @@ class ProductController {
     }
 
     public function showProductManagement() {
-        if (!isset($_SESSION['user_id'])) {
+        if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'seller') {
             header('Location: /login');
-            exit;
-        }
-        
-        if ($_SESSION['role'] !== 'seller') {
-            header('Location: /home');
             exit;
         }
 
         try {
             $store = Store::findByUserId($this->pdo, (int)$_SESSION['user_id']);
-            
             if (!$store) {
                 $_SESSION['flash_errors'] = ['Toko Anda tidak ditemukan.'];
                 header('Location: /dashboard');
@@ -287,12 +300,20 @@ class ProductController {
             }
             $store_id = $store['store_id'];
 
-            $products = $this->productModel->getProductsByStoreId($store_id);
+            $limit = (int)($_GET['limit'] ?? 10); 
+            $currentPage = (int)($_GET['page'] ?? 1);
+            $offset = ($currentPage - 1) * $limit;
+
+            $totalProducts = $this->productModel->countProductsByStoreId($store_id);
+            $totalPages = ceil($totalProducts / $limit);
+
+            $products = $this->productModel->getProductsByStoreId($store_id, $limit, $offset);
+
             require __DIR__ . '/../views/seller/manage_products.php';
 
         } catch (Exception $e) {
             $_SESSION['flash_errors'] = ['Terjadi kesalahan: ' . $e->getMessage()];
-            header('Location: /dashboard'); 
+            header('Location: /dashboard');
             exit;
         }
     }
@@ -365,6 +386,8 @@ class ProductController {
                 echo "Anda tidak berhak mengedit produk ini.";
                 exit;
             }
+            $all_categories = $this->categoryModel->getAllCategories();
+            $selected_category_ids = $this->categoryModel->getCategoryIdsForProduct((int)$product_id);
 
             require __DIR__ . '/../views/seller/edit_product.php';
 
@@ -430,6 +453,8 @@ class ProductController {
             }
 
             $this->productModel->updateProduct($product_id, $data);
+            $selected_categories = $_POST['categories'] ?? [];
+            $this->categoryModel->setProductCategories((int)$product_id, $selected_categories);
 
             $_SESSION['flash_success'] = 'Produk berhasil diperbarui!';
             header('Location: /seller/products');

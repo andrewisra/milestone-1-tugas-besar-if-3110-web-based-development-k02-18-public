@@ -30,7 +30,7 @@ class Order {
         return (float)$total;
     }
 
-    public function getOrdersByStoreId(int $storeId, string $statusFilter = 'all', string $searchQuery = ''): array {
+    public function getOrdersByStoreId(int $storeId, int $limit, int $offset, string $statusFilter = 'all', string $searchQuery = ''): array {
         $sql = "
             SELECT 
                 o.*, 
@@ -61,11 +61,16 @@ class Order {
             }
         }
 
-        $sql .= " ORDER BY o.created_at DESC";
-        // TODO: Tambahkan LIMIT & OFFSET untuk Pagination
+        $sql .= " ORDER BY o.created_at DESC LIMIT ? OFFSET ?";
+        
+        $params[] = $limit;
+        $params[] = $offset;
+        // ---------------------------------------------
 
         $stmt = $this->pdo->prepare($sql);
+        
         $stmt->execute($params);
+        
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $orderIds = array_column($orders, 'order_id');
@@ -233,6 +238,39 @@ class Order {
         }
 
         return $orders;
+    }
+
+    public function countOrdersByStoreId(int $storeId, string $statusFilter = 'all', string $searchQuery = ''): int {
+        $sql = "
+            SELECT COUNT(o.order_id)
+            FROM 
+                orders o
+            JOIN 
+                users u ON o.buyer_id = u.user_id
+            WHERE 
+                o.store_id = ?
+        ";
+        
+        $params = [$storeId];
+
+        if ($statusFilter !== 'all') {
+            $sql .= " AND o.status = ?";
+            $params[] = $statusFilter;
+        }
+        if (!empty($searchQuery)) {
+            if (is_numeric($searchQuery)) {
+                $sql .= " AND (o.order_id = ? OR u.name LIKE ?)";
+                $params[] = $searchQuery;
+                $params[] = '%' . $searchQuery . '%';
+            } else {
+                $sql .= " AND u.name LIKE ?";
+                $params[] = '%' . $searchQuery . '%';
+            }
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
     }
 }
 ?>

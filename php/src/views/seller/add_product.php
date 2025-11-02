@@ -19,8 +19,26 @@ ob_start();
         </div>
 
         <div class="form-group">
-            <label for="description">Deskripsi (Maks 1000 karakter)</label>
-            <textarea id="description" name="description" rows="5" maxlength="1000"></textarea>
+            <label for="description-editor">Deskripsi (Maks 1000 karakter)</label>
+
+            <div id="description-editor" style="background: #fff; border-radius: 10px;"></div>
+
+            <input type="hidden" id="description" name="description">
+        </div>
+
+        <div class="form-group">
+            <label>Kategori Produk (Bisa pilih lebih dari satu)</label>
+            <div class="checkbox-group">
+                <?php 
+                foreach ($all_categories as $category): 
+                ?>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="categories[]" 
+                            value="<?= $category['category_id'] ?>">
+                        <?= htmlspecialchars($category['name']) ?>
+                    </label>
+                <?php endforeach; ?>
+            </div>
         </div>
 
         <div class="form-group">
@@ -38,7 +56,6 @@ ob_start();
             <input type="file" id="product_image" name="product_image" 
                    accept="image/jpeg, image/png, image/webp" required>
         </div>
-
         <hr>
 
         <div class="form-actions">

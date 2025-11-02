@@ -11,7 +11,23 @@ ob_start();
     </div>
 
     <hr>
+    <form action="/seller/products" method="GET" class="per-page-form">
+        <input type="hidden" name="search" value="<?= htmlspecialchars($searchQuery ?? '') ?>">
 
+        <label for="limit">Tampilkan:</label>
+        <select name="limit" id="limit" onchange="this.form.submit()">
+            <?php 
+            $limits = [4, 8, 12, 16, 20];
+            $currentLimit = $limit ?? 10; 
+            foreach ($limits as $val): 
+            ?>
+                <option value="<?= $val ?>" <?= ($currentLimit == $val) ? 'selected' : '' ?>>
+                    <?= $val ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <label for="limit">per halaman</label>
+    </form>
     <table class="product-table">
         <thead>
             <tr>
@@ -24,7 +40,6 @@ ob_start();
         </thead>
         <tbody>
             <?php
-            // cek apakah ada produk
             if (empty($products)):
             ?>
                 <tr>
@@ -68,8 +83,40 @@ ob_start();
             ?>
         </tbody>
     </table>
-    
+    <div class="pagination">
+        <?php
+        $queryParams = [];
+        if (($limit ?? 10) != 10) {
+            $queryParams['limit'] = $limit;
+        }
+        if ($currentPage > 1):
+            $queryParams['page'] = $currentPage - 1;
+        ?>
+            <a href="/seller/products?<?= http_build_query($queryParams) ?>">&laquo; Prev</a>
+        <?php
+        endif;
+
+        for ($i = 1; $i <= $totalPages; $i++):
+            $queryParams['page'] = $i;
+            $queryString = http_build_query($queryParams);
+            $activeClass = ($i == $currentPage) ? 'active' : '';
+        ?>
+            <a href="/seller/products?<?= $queryString ?>" 
+               class="btn-page <?= $activeClass ?>">
+               <?= $i ?>
+            </a>
+        <?php
+        endfor;
+        
+        if ($currentPage < $totalPages):
+            $queryParams['page'] = $currentPage + 1;
+        ?>
+            <a href="/seller/products?<?= http_build_query($queryParams) ?>">Next &raquo;</a>
+        <?php
+        endif;
+        ?>
     </div>
+</div>
 <?php
 $content = ob_get_clean();
 

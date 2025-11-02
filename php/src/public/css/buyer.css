@@ -1,0 +1,124 @@
+.order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; 
+}
+
+.order-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden; 
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background-color: #f8f9fa; 
+    border-bottom: 1px solid #f4f4f4;
+}
+.order-card-header strong {
+    font-size: 1.1rem;
+}
+.order-card-header small {
+    color: var(--muted);
+    display: block;
+}
+
+.order-card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.order-item-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.order-item-mini img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.order-item-mini p {
+    font-weight: 600;
+    margin: 0;
+}
+.order-item-mini small {
+    color: var(--muted);
+}
+
+.order-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #f4f4f4;
+}
+.order-card-footer strong {
+    font-size: 1.1rem;
+}
+
+.order-actions {
+    text-align: right;
+}
+.order-actions small {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.refund-info {
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: right;
+}
+.refund-info strong {
+    font-size: 0.9rem;
+}
+
+
+.status-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+.status-filters .btn-filter {
+    background-color: #fff;
+    color: var(--text);
+    border: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+.status-filters .btn-filter:hover {
+    background-color: #f8f9fa;
+}
+.status-filters .btn-filter.active {
+    background-color: var(--primary-strong);
+    color: #fff;
+    border-color: var(--primary-strong);
+}
+
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+.status-waiting_approval { background-color: var(--primary); color: var(--text); }
+.status-approved { background-color: #28a745; color: white; }
+.status-on_delivery { background-color: #17a2b8; color: white; }
+.status-received { background-color: #007bff; color: white; }
+.status-rejected { background-color: #dc3545; color: white; }
