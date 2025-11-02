@@ -86,7 +86,7 @@ ob_start();
     <div class="pagination">
         <?php
         $queryParams = [];
-        if (($limit ?? 10) != 10) {
+        if ($limit != 4) {
             $queryParams['limit'] = $limit;
         }
         if ($currentPage > 1):

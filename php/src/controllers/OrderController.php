@@ -29,8 +29,16 @@ class OrderController {
             $statusFilter = $_GET['status'] ?? 'all'; 
             $searchQuery = $_GET['search'] ?? '';
 
-            $limit = (int)($_GET['limit'] ?? 10); 
-            $currentPage = (int)($_GET['page'] ?? 1); 
+            if (isset($_GET['limit'])) {
+                $limit = (int)$_GET['limit'];
+                $_SESSION['order_pagination_limit'] = $limit;
+            } else if (isset($_SESSION['order_pagination_limit'])) {
+                $limit = (int)$_SESSION['order_pagination_limit'];
+            } else {
+                $limit = 4;
+            }
+
+            $currentPage = (int)($_GET['page'] ?? 1);
             $offset = ($currentPage - 1) * $limit;
 
             $totalOrders = $this->orderModel->countOrdersByStoreId($store_id, $statusFilter, $searchQuery);

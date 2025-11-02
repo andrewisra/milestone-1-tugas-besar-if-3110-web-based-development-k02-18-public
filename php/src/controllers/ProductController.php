@@ -300,9 +300,17 @@ public function showProductDetail($productId) {
             }
             $store_id = $store['store_id'];
 
-            $limit = (int)($_GET['limit'] ?? 10); 
+            if (isset($_GET['limit'])) {
+                $limit = (int)$_GET['limit'];
+                $_SESSION['product_pagination_limit'] = $limit;
+            } else if (isset($_SESSION['product_pagination_limit'])) {
+                $limit = (int)$_SESSION['product_pagination_limit'];
+            } else {
+                $limit = 4;
+            }
+
             $currentPage = (int)($_GET['page'] ?? 1);
-            $offset = ($currentPage - 1) * $limit;
+            $offset = ($currentPage - 1) * $limit;  
 
             $totalProducts = $this->productModel->countProductsByStoreId($store_id);
             $totalPages = ceil($totalProducts / $limit);
