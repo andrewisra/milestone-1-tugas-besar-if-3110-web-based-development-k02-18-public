@@ -23,7 +23,9 @@
         <a href="#" id="balance-btn" class="balance-link">Balance: Rp<?= $balance ?></a>
       <?php else: ?>
         <a href="/dashboard">Dashboard</a>
-        <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
+        <a href="/store?id=<?= $_SESSION['store_id'] ?>">
+            <?= htmlspecialchars($_SESSION['store_name']) ?>
+        </a>
         <span class="balance-display">Balance: Rp <?= $balance ?></span>
       <?php endif; ?>
 
