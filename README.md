@@ -19,6 +19,7 @@
 - [How to install](#how-to-install)
 - [How to Run](#how-to-run)
 - [Screenshots](#screenshots)
+- [Struktur Repository](#struktur-repository)
 - [Pembagian Tugas](#anggota-kelompok-dan-pembagian-tugas)
 
 
@@ -94,6 +95,86 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 - Jika port 8000 sudah digunakan, ubah port di `docker-compose.yml` pada bagian `ports: - "8000:80"`
 - Jika terjadi error pada database, coba restart container: `docker-compose restart db`
 - Untuk melihat log: `docker-compose logs -f`
+
+## Screenshots
+-----------------------------
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <h3><b>Login</b></h3>
+        <img src="dummy-link-login.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Register</b></h3>
+        <img src="dummy-link-register.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Home</b></h3>
+        <img src="dummy-link-home.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Detail Produk</b></h3>
+        <img src="dummy-link-detail-produk.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Detail Store</b></h3>
+        <img src="dummy-link-detail-store.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Shopping Cart</b></h3>
+        <img src="dummy-link-shopping-cart.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Checkout</b></h3>
+        <img src="dummy-link-checkout.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Order History</b></h3>
+        <img src="dummy-link-order-history.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Profile</b></h3>
+        <img src="dummy-link-profile.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Dashboard</b></h3>
+        <img src="dummy-link-dashboard.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Product Management</b></h3>
+        <img src="dummy-link-product-management.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Add Product</b></h3>
+        <img src="dummy-link-add-product.png" width="400px" />
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <h3><b>Edit Product</b></h3>
+        <img src="dummy-link-edit-product.png" width="400px" />
+      </td>
+      <td align="center">
+        <h3><b>Order Management</b></h3>
+        <img src="dummy-link-order-management.png" width="400px" />
+      </td>
+    </tr>
+  </table>
+</div>
+
+<br>
 
 ## Struktur repository
 --------------------------
