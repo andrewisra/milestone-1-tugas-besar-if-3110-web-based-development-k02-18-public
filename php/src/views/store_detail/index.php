@@ -27,7 +27,7 @@
             <div class="product-details">
               <h3><?= htmlspecialchars($p['product_name']) ?></h3>
               <p class="product-price">Rp <?= number_format($p['price'], 0, ',', '.') ?></p>
-              <p class="product-category">Kategori: <?= htmlspecialchars($p['category_name'] ?? 'Tidak ada') ?></p>
+              <p class="product-category">Kategori: <?= htmlspecialchars($p['categories'] ?? 'Tidak ada') ?></p>
               <a href="/product?id=<?= $p['product_id'] ?>" class="btn-view">Lihat Detail</a>
             </div>
           </div>

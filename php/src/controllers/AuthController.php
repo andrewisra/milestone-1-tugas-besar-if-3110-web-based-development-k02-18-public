@@ -178,6 +178,8 @@ class AuthController {
               }
               
               $_SESSION['balance'] = $store['balance'] ?? 0;
+              $_SESSION['store_id'] = $store['store_id'] ?? 0;
+              $_SESSION['store_name'] = $store['store_name'] ?? 'Toko Saya';
               
               header('Location: /dashboard');
               exit;

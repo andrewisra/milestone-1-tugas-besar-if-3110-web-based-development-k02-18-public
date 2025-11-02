@@ -7,11 +7,6 @@ class StoreController {
     }
 
     public function showStoreProfile() {
-        if($_SESSION['role'] !== 'seller') {
-            header('Location: /login');
-            exit;
-        }
-
         if (!isset($_GET['id'])) {
             http_response_code(400);
             echo "ID toko tidak diberikan.";
@@ -19,11 +14,9 @@ class StoreController {
         }
 
         $storeId = intval($_GET['id']);
-
-        // Ambil data toko
         $storeStmt = $this->pdo->prepare("
             SELECT s.store_id, s.store_name, s.store_description, 
-                   u.name AS owner_name, u.email AS owner_email
+                u.name AS owner_name, u.email AS owner_email
             FROM store s
             JOIN users u ON s.user_id = u.user_id
             WHERE s.store_id = :store_id
@@ -39,18 +32,28 @@ class StoreController {
 
         $productStmt = $this->pdo->prepare("
             SELECT 
-                DISTINCT p.product_id,
-                p.product_name,
-                p.price,
-                p.main_image_path,
-                s.store_name
+                p.*, 
+                s.store_name,
+                cat.categories  -- Ambil kategori dari subquery
             FROM product p
             JOIN store s ON p.store_id = s.store_id
-            LEFT JOIN category_item ci ON ci.product_id = p.product_id
-            LEFT JOIN category c ON c.category_id = ci.category_id
-            WHERE p.store_id = :store_id
-            AND p.deleted_at IS NULL
+
+            -- Subquery 'tabel virtual' untuk kategori
+            LEFT JOIN (
+                SELECT 
+                    ci.product_id, 
+                    GROUP_CONCAT(c.name SEPARATOR ', ') as categories
+                FROM category_item ci
+                LEFT JOIN category c ON ci.category_id = c.category_id
+                GROUP BY ci.product_id
+            ) AS cat ON p.product_id = cat.product_id
+
+            WHERE p.store_id = :store_id AND p.deleted_at IS NULL
+
+            -- Tidak perlu GROUP BY atau DISTINCT di query utama
+            ORDER BY p.created_at DESC
         ");
+
         $productStmt->execute(['store_id' => $storeId]);
         $products = $productStmt->fetchAll(PDO::FETCH_ASSOC);
 
