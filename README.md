@@ -131,7 +131,7 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
     <tr>
       <td align="center">
         <h3><b>Checkout</b></h3>
-        <img src="https://github.com/user-attachments/assets/ecbcd5df-93ae-469c-8106-36066ceb6fce" width="100%" />
+        <img src="https://github.com/user-attachments/assets/9967f8ac-6161-4df4-9c37-b7f0e60492d1" width="100%" />
       </td>
       <td align="center">
         <h3><b>Order History</b></h3>
