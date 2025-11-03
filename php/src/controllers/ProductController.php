@@ -2,16 +2,23 @@
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/Store.php';
 require_once __DIR__ . '/../models/CategoryModel.php';
+require_once __DIR__ . '/../lib/htmlpurifier-4.15.0/library/HTMLPurifier.auto.php';
 
 class ProductController {
     private $pdo;
     private $productModel;
     private $categoryModel;
+    private $purifier;
 
     public function __construct($pdo) {
         $this->pdo = $pdo;
         $this->productModel = new Product($this->pdo);
         $this->categoryModel = new CategoryModel($this->pdo); 
+
+        $config = HTMLPurifier_Config::createDefault();
+        $config->set('HTML.Allowed', 'p,b,strong,i,em,u,ul,ol,li,a[href]');
+        $config->set('HTML.TargetBlank', true);
+        $this->purifier = new HTMLPurifier($config);
     }
 
     public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
@@ -223,7 +230,7 @@ public function showProductDetail($productId) {
 
         try {
             $name = trim($_POST['product_name'] ?? '');
-            $desc = trim($_POST['description'] ?? '');
+            $desc = $this->purifier->purify($_POST['description'] ?? '');
             $price = (int)($_POST['price'] ?? 0);
             $stock = (int)($_POST['stock'] ?? 0);
             $imageFile = $_FILES['product_image'] ?? null;
@@ -419,7 +426,7 @@ public function showProductDetail($productId) {
         try {
             $product_id = (int)($_POST['product_id'] ?? 0);
             $name = trim($_POST['product_name'] ?? '');
-            $desc = trim($_POST['description'] ?? '');
+            $desc = $this->purifier->purify($_POST['description'] ?? '');
             $price = (int)($_POST['price'] ?? 0);
             $stock = (int)($_POST['stock'] ?? 0);
             $imageFile = $_FILES['product_image'] ?? null;
