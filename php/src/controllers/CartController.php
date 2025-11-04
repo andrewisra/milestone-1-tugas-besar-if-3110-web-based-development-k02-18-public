@@ -33,7 +33,7 @@ class CartController {
     }
 
     public function showCart() {
-        if($_SESSION['role'] !== 'buyer') {
+        if(empty($_SESSION['role']) || $_SESSION['role'] !== 'buyer') {
             header('Location: /login');
             exit;
         }

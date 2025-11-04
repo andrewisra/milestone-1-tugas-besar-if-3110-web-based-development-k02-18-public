@@ -72,7 +72,7 @@ class CheckoutController {
             require __DIR__ . '/../views/checkout/index.php';
 
         } catch (Exception $e) {
-            $_SESSION['flash_errors'] = ['Terjadi kesalahan: ' . $e.getMessage()];
+            $_SESSION['flash_errors'] = ['Terjadi kesalahan: ' . $e->getMessage()];
             header('Location: /cart');
             exit;
         }
