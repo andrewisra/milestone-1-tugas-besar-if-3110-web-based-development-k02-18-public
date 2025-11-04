@@ -13,7 +13,7 @@
 
     <div class="product-description">
       <h3>Deskripsi:</h3>
-      <p><?= $product['description'] #Bahaya, butuh di purify pake library eksternal kayak html purifier?> </p>  
+      <p><?= $product['description']?> </p>  
     </div>
 
     <p class="product-category">Kategori: <?= htmlspecialchars($product['categories'] ?? 'Belum ada kategori') ?></p>
