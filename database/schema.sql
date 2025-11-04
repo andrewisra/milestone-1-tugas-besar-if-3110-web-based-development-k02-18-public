@@ -126,7 +126,7 @@ INSERT INTO users (email, password, name, role, address, balance) VALUES
 ('gadgetmart@elektronik.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'GadgetMart', 'SELLER', 'Jakarta', 0),
 ('rumahunik@perabot.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Rumah Unik', 'SELLER', 'Surabaya', 0),
 ('dapurumami@alatmasak.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Dapur Umami', 'SELLER', 'Yogyakarta', 0),
-('aksesoris.in@wanita.com', '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Aksesoris.In', 'SELLER', 'Medan', 0);
+('aksesoris.in@wanita.com', '$2y$1Q0$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO', 'Aksesoris.In', 'SELLER', 'Medan', 0);
 
 
 INSERT INTO store (user_id, store_name, store_description, store_logo_path, balance) VALUES
@@ -223,5 +223,3 @@ INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtota
 
 -- Order 5 (Bahlul, Dapur Umami)
 (5, 10, 1, 320000, 320000);
-
-

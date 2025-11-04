@@ -326,7 +326,7 @@
 /* --- Responsive --- */
 @media (max-width: 900px) {
   .cart-item {
-    grid-template-columns: auto 72px 1fr auto;  /* qty pindah bawah info kalau sempit */
+    grid-template-columns: auto 72px 1fr auto;
     grid-template-areas:
       "check img info remove"
       ".     img qty  remove";
