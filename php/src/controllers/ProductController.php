@@ -11,9 +11,8 @@ class ProductController {
         $this->productModel = new Product($this->pdo);
     }
 
-
     public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
-        // Ambil parameter GET
+        // Ambil parameter dari URL
         $page        = isset($_GET['page']) ? (int)$_GET['page'] : $page;
         $perPage     = isset($_GET['perPage']) ? (int)$_GET['perPage'] : $perPage;
         $searchQuery = isset($_GET['search']) ? trim((string)$_GET['search']) : $searchQuery;
@@ -35,20 +34,13 @@ class ProductController {
         include __DIR__ . '/../views/landing/index.php';
     }
 
-
-    public function search($searchQuery) {
-        $perPage = $_GET['perPage'] ?? 16;
-        $page = $_GET['page'] ?? 1;
-        $this->showLandingPage($searchQuery, $perPage, $page);
-    }
-
     private function getProducts($searchQuery, $category, $minPrice, $maxPrice, $sort, $perPage, $offset) {
         $perPage = (int)$perPage;
         $offset  = (int)$offset;
 
         $query = "
-            SELECT 
-                DISTINCT p.product_id,
+            SELECT DISTINCT 
+                p.product_id,
                 p.product_name,
                 p.price,
                 p.main_image_path,
@@ -61,6 +53,7 @@ class ProductController {
             WHERE p.deleted_at IS NULL
         ";
 
+        // Filter pencarian
         if ($searchQuery) {
             $query .= "
                 AND (
@@ -71,30 +64,35 @@ class ProductController {
             ";
         }
 
+        // Filter kategori
         if ($category) {
             $query .= " AND c.category_id = :category_id ";
         }
 
+        // Filter harga
         if ($minPrice) {
             $query .= " AND p.price >= :min_price ";
         }
-
         if ($maxPrice) {
             $query .= " AND p.price <= :max_price ";
         }
 
+        // Urutan sort
         if ($sort === 'price_asc') {
             $query .= " ORDER BY p.price ASC ";
         } elseif ($sort === 'price_desc') {
             $query .= " ORDER BY p.price DESC ";
-        } else {
+        } elseif ($sort === 'newest') {
             $query .= " ORDER BY p.created_at DESC ";
+        } else {
+            $query .= " ORDER BY p.product_name ASC ";
         }
-        
-        $query .= " LIMIT {$perPage} OFFSET {$offset}";
+
+        $query .= " LIMIT :perPage OFFSET :offset ";
 
         $stmt = $this->pdo->prepare($query);
 
+        // Bind parameter
         if ($searchQuery) {
             $like = "%{$searchQuery}%";
             $stmt->bindValue(':pname', $like, PDO::PARAM_STR);
@@ -102,7 +100,7 @@ class ProductController {
             $stmt->bindValue(':cname', $like, PDO::PARAM_STR);
         }
         if ($category) {
-            $stmt->bindValue(':category_id', $category, PDO::PARAM_INT);
+            $stmt->bindValue(':category_id', (int)$category, PDO::PARAM_INT);
         }
         if ($minPrice) {
             $stmt->bindValue(':min_price', (int)$minPrice, PDO::PARAM_INT);
@@ -110,18 +108,12 @@ class ProductController {
         if ($maxPrice) {
             $stmt->bindValue(':max_price', (int)$maxPrice, PDO::PARAM_INT);
         }
+        $stmt->bindValue(':perPage', (int)$perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
 
-        // echo $stmt->queryString;
         $stmt->execute();
-        return $stmt->fetchAll();
-    }
-
-    private function getAllCategories() {
-        $query = "SELECT category_id, name FROM category ORDER BY name ASC";
-        $stmt = $this->pdo->query($query);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-
 
     private function getTotalProducts($searchQuery, $category, $minPrice, $maxPrice) {
         $query = "
@@ -133,7 +125,6 @@ class ProductController {
             WHERE p.deleted_at IS NULL
         ";
 
-        // Tambahkan filter sama seperti di getProducts()
         if ($searchQuery) {
             $query .= "
                 AND (
@@ -143,22 +134,17 @@ class ProductController {
                 )
             ";
         }
-
         if ($category) {
             $query .= " AND c.category_id = :category_id ";
         }
-
         if ($minPrice) {
             $query .= " AND p.price >= :min_price ";
         }
-
         if ($maxPrice) {
             $query .= " AND p.price <= :max_price ";
         }
 
         $stmt = $this->pdo->prepare($query);
-        
-        // Bind parameter sesuai kondisi aktif
         if ($searchQuery) {
             $like = "%{$searchQuery}%";
             $stmt->bindValue(':pname', $like, PDO::PARAM_STR);
@@ -175,13 +161,15 @@ class ProductController {
             $stmt->bindValue(':max_price', (int)$maxPrice, PDO::PARAM_INT);
         }
 
-        // echo $stmt->queryString;
-
         $stmt->execute();
         return (int)$stmt->fetchColumn();
     }
 
-
+    private function getAllCategories() {
+        $query = "SELECT category_id, name FROM category ORDER BY name ASC";
+        $stmt = $this->pdo->query($query);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
     public function showProductDetail($productId) {
         if (!$productId) {

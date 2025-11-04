@@ -95,13 +95,30 @@ img {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(5, 1fr); /* Selalu 5 produk per baris */
   gap: 20px;
   position: relative;
-  min-height: 240px;        
-  align-items: stretch;  
-  justify-items: start;
-  justify-content: start;
+  align-items: stretch;
+  justify-items: center;
+  min-height: 260px;
+}
+
+@media (max-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(4, 1fr); /* 4 kolom untuk layar sedang */
+  }
+}
+
+@media (max-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 kolom untuk tablet */
+  }
+}
+
+@media (max-width: 480px) {
+  .product-grid {
+    grid-template-columns: 1fr; /* 1 kolom untuk HP */
+  }
 }
 
 
@@ -118,7 +135,6 @@ img {
   color: var(--muted);
 }
 
-
 .product-card {
   background: #fff;
   border: 1px solid #f1f5f9;
@@ -128,10 +144,30 @@ img {
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   height: 100%;
-  min-height: 340px;
-  max-width: 260px; 
+  max-width: 100%;
+  min-height: 360px; /* tambahkan tinggi minimum */
 }
+
+/* wrapper gambar di card */
+.product-img-wrapper {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 10px;     /* center + jarak bawah */
+  border-radius: 10px;
+  overflow: hidden;        /* biar yang keluar kepotong */
+  background: #f8fafc;     /* fallback kalau nggak ada gambar */
+}
+
+/* gambar di dalam wrapper */
+.product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* ini yang bikin crop */
+  display: block;
+}
+
 
 .product-card:hover {
   transform: translateY(-3px);
@@ -139,19 +175,13 @@ img {
   border-color: #e5e7eb;
 }
 
-.product-img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  background: #f8fafc;
-}
-
 .product-details {
   flex: 1;
-  padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 12px;
+  min-height: 140px;
 }
 
 .product-name {
@@ -178,15 +208,16 @@ img {
 
 /* --- Tombol --- */
 .btn-buy {
-  margin-top: auto; /* dorong tombol ke bawah */
+  margin-top: 10px; /* jarak antara tombol dan bagian bawah */
   display: inline-block;
   text-align: center;
   background: var(--primary);
   color: #1a1a1a;
   font-weight: 700;
   text-decoration: none;
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 8px 12px; /* mengecilkan padding */
+  border-radius: 8px; /* memperkecil radius */
+  font-size: 0.9rem;  /* mengecilkan font size */
   transition: background-color .15s ease, transform .05s ease;
 }
 
@@ -197,6 +228,8 @@ img {
 .btn-buy:active {
   transform: translateY(1px);
 }
+
+
 
 /* --- Pagination --- */
 .pagination {
@@ -332,29 +365,99 @@ img {
 
 .filter-bar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 12px;
-  margin: 20px 0 30px;
   background: #fff;
-  padding: 12px 16px;
-  border-radius: 10px;
+  padding: 14px 20px;
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
   flex-wrap: wrap;
+  margin-bottom: 30px;
 }
 
 .filter-bar label {
   font-weight: 600;
+  color: var(--muted);
+  font-size: 14px;
+  margin-right: 8px;
 }
 
-.filter-bar select {
-  padding: 6px 10px;
+.filter-bar select,
+.filter-bar input[type="number"] {
+  padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
-  font-size: 0.95rem;
-  cursor: pointer;
+  font-size: 14px;
+  color: var(--text);
+  width: 180px; /* Menambahkan lebar untuk input dan select */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.filter-bar select:hover {
+.filter-bar select:focus,
+.filter-bar input[type="number"]:focus {
+  outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.35);
+}
+
+.filter-bar button {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: var(--text);
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  margin-left: 12px;
+}
+
+.filter-bar button:hover {
+  background: var(--primary-strong);
+}
+
+.filter-bar button:active {
+  transform: translateY(1px);
+}
+
+.filter-bar select,
+.filter-bar input[type="number"] {
+  width: 120px;
+}
+
+/* === Overlay Loading === */
+body.loading::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(2px);
+  z-index: 999;
+}
+
+body.loading::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  border: 5px solid #ccc;
+  border-top-color: #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Optional: buat text disabled saat loading */
+body.loading * {
+  cursor: wait !important;
 }
