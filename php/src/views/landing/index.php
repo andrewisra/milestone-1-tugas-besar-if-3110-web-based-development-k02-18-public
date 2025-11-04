@@ -11,7 +11,6 @@
       value="<?= htmlspecialchars($searchQuery ?? ($_GET['search'] ?? '')) ?>">
     <button type="submit">Cari</button>
 
-    <!-- Hidden agar filter tetap aktif saat search -->
     <input type="hidden" name="category" value="<?= htmlspecialchars($_GET['category'] ?? '') ?>">
     <input type="hidden" name="sort" value="<?= htmlspecialchars($_GET['sort'] ?? '') ?>">
     <input type="hidden" name="perPage" value="<?= htmlspecialchars($_GET['perPage'] ?? $perPage ?? 16) ?>">
@@ -57,7 +56,6 @@
       </select>
     </form>
 
-    <!-- Jumlah Produk per Halaman -->
     <form class="per-page-form" method="get" action="/">
       <label for="perPage">Tampilkan:</label>
       <select name="perPage" id="perPage" onchange="this.form.submit()">
@@ -74,7 +72,6 @@
     </form>
   </div>
 
-  <!-- Grid Produk -->
   <div class="product-grid">
     <?php if (!empty($products)): ?>
       <?php foreach ($products as $p): ?>
@@ -98,7 +95,6 @@
   <!-- Pagination -->
   <div class="pagination"> 
       <?php
-        // Susun baseParams dengan urutan yang kamu mau tampil di URL
         $baseParams = [
           'search' => $searchQuery ?? ($_GET['search'] ?? ''),
           'category' => $_GET['category'] ?? '',
@@ -108,12 +104,10 @@
           'perPage' => $perPage ?? ($_GET['perPage'] ?? 16)
         ];
 
-        // fungsi bantu biar urutannya tetap konsisten
         function buildQueryOrdered(array $params, $page = null) {
             if ($page !== null) {
                 $params['page'] = $page;
             }
-            // urutkan key-nya biar output stabil
             $order = ['search', 'perPage', 'category', 'min_price', 'max_price', 'sort', 'page'];
             $ordered = [];
             foreach ($order as $key) {

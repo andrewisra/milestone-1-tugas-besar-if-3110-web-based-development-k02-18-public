@@ -224,27 +224,3 @@ INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtota
 
 -- Order 5 (Bahlul, Dapur Umami)
 (5, 10, 1, 320000, 320000);
-
-
-SELECT COUNT(DISTINCT p.product_id) 
-FROM product p 
-JOIN store s ON p.store_id = s.store_id
-LEFT JOIN category_item ci ON ci.product_id = p.product_id
-LEFT JOIN category c ON c.category_id = ci.category_id 
-WHERE p.deleted_at IS NULL 
-AND ( p.product_name LIKE :pname OR s.store_name LIKE :sname OR c.name LIKE :cname )
-
-SELECT DISTINCT 
-  p.product_id, 
-  p.product_name, 
-  p.price, 
-  p.main_image_path, 
-  s.store_name, 
-  p.created_at 
-FROM product p 
-JOIN store s ON p.store_id = s.store_id 
-LEFT JOIN category_item ci ON ci.product_id = p.product_id 
-LEFT JOIN category c ON c.category_id = ci.category_id 
-WHERE p.deleted_at IS NULL
-AND ( p.product_name LIKE :pname OR s.store_name LIKE :sname OR c.name LIKE :cname ) 
-ORDER BY p.created_at DESC LIMIT 16 OFFSET 0 

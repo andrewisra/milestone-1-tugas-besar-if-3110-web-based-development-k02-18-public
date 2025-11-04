@@ -12,7 +12,6 @@ class ProductController {
     }
 
     public function showLandingPage($searchQuery = '', $perPage = 16, $page = 1) {
-        // Ambil parameter dari URL
         $page        = isset($_GET['page']) ? (int)$_GET['page'] : $page;
         $perPage     = isset($_GET['perPage']) ? (int)$_GET['perPage'] : $perPage;
         $searchQuery = isset($_GET['search']) ? trim((string)$_GET['search']) : $searchQuery;
@@ -23,7 +22,6 @@ class ProductController {
 
         $offset = ($page - 1) * $perPage;
 
-        // Ambil data produk dan totalnya
         $products = $this->getProducts($searchQuery, $category, $minPrice, $maxPrice, $sort, $perPage, $offset);
         $totalProducts = $this->getTotalProducts($searchQuery, $category, $minPrice, $maxPrice);
         $totalPages = max(1, (int)ceil($totalProducts / $perPage));
@@ -53,7 +51,6 @@ class ProductController {
             WHERE p.deleted_at IS NULL
         ";
 
-        // Filter pencarian
         if ($searchQuery) {
             $query .= "
                 AND (
@@ -64,12 +61,10 @@ class ProductController {
             ";
         }
 
-        // Filter kategori
         if ($category) {
             $query .= " AND c.category_id = :category_id ";
         }
 
-        // Filter harga
         if ($minPrice) {
             $query .= " AND p.price >= :min_price ";
         }
@@ -77,7 +72,6 @@ class ProductController {
             $query .= " AND p.price <= :max_price ";
         }
 
-        // Urutan sort
         if ($sort === 'price_asc') {
             $query .= " ORDER BY p.price ASC ";
         } elseif ($sort === 'price_desc') {
@@ -92,7 +86,6 @@ class ProductController {
 
         $stmt = $this->pdo->prepare($query);
 
-        // Bind parameter
         if ($searchQuery) {
             $like = "%{$searchQuery}%";
             $stmt->bindValue(':pname', $like, PDO::PARAM_STR);

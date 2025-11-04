@@ -7,12 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const minPriceInput = document.querySelector("input[name='min_price']");
   const maxPriceInput = document.querySelector("input[name='max_price']");
 
-  // === Fungsi untuk menampilkan loading ===
   function showLoading() {
     document.body.classList.add("loading");
   }
 
-  // === Auto-submit behavior ===
   if (categorySelect) {
     categorySelect.addEventListener("change", () => {
       showLoading();
@@ -47,14 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // === Loading saat klik pagination ===
   document.querySelectorAll(".pagination a").forEach((link) => {
     link.addEventListener("click", () => {
       showLoading();
     });
   });
 
-  // Optional: tambahkan loading juga saat form search disubmit
   const searchForm = document.querySelector(".landing-search");
   if (searchForm) {
     searchForm.addEventListener("submit", () => {

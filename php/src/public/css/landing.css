@@ -390,7 +390,7 @@ img {
   background: #fff;
   font-size: 14px;
   color: var(--text);
-  width: 180px; /* Menambahkan lebar untuk input dan select */
+  width: 180px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -457,7 +457,6 @@ body.loading::after {
   }
 }
 
-/* Optional: buat text disabled saat loading */
 body.loading * {
   cursor: wait !important;
 }
