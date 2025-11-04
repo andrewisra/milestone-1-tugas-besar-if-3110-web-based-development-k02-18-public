@@ -14,8 +14,13 @@ class ProductController {
         $this->pdo = $pdo;
         $this->productModel = new Product($this->pdo);
         $this->categoryModel = new CategoryModel($this->pdo); 
+        $cache_path = __DIR__ . '/../public/uploads/purifier_cache';
+        if (!is_dir($cache_path)) {
+            mkdir($cache_path, 0777, true); 
+        }
 
         $config = HTMLPurifier_Config::createDefault();
+        $config->set('Cache.SerializerPath', $cache_path);
         $config->set('HTML.Allowed', 'p,b,strong,i,em,u,ul,ol,li,a[href]');
         $config->set('HTML.TargetBlank', true);
         $this->purifier = new HTMLPurifier($config);
@@ -36,7 +41,6 @@ class ProductController {
         $totalProducts = $this->getTotalProducts($searchQuery, $category, $minPrice, $maxPrice);
         $totalPages = max(1, (int)ceil($totalProducts / $perPage));
 
-        // Ambil daftar kategori
         $categories = $this->getAllCategories();
 
         include __DIR__ . '/../views/landing/index.php';
@@ -203,7 +207,6 @@ public function showProductDetail($productId) {
 
         $stmt->execute(['product_id' => $productId]);
         $product = $stmt->fetch();
-        // ------------------------------------------
 
         if (!$product) {
             echo "Produk tidak ditemukan.";
