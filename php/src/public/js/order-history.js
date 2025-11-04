@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    document.addEventListener('click', async (e) => {
+    document.addEventListener('click', (e) => {
         if (!e.target.classList.contains('btn-confirm-received')) {
             return;
         }
@@ -13,32 +13,39 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        try {
-            const response = await fetch('/order/confirm-received', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ order_id: orderId })
-            });
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/order/confirm-received', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
-            const data = await response.json();
-
-            if (data.success) {
-                alert(data.message);
-                const badge = orderCard.querySelector('.badge');
-                if (badge) {
-                    badge.textContent = 'Received';
-                    badge.className = 'badge status-received';
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        alert(data.message);
+                        const badge = orderCard.querySelector('.badge');
+                        if (badge) {
+                            badge.textContent = 'Received';
+                            badge.className = 'badge status-received';
+                        }
+                        button.remove();
+                    } else {
+                        alert('Gagal: ' + data.message);
+                    }
+                } catch (e) {
+                    alert('Gagal memproses balasan server: ' + e.message);
                 }
-                button.remove(); 
             } else {
-                alert('Gagal: ' + data.message);
+                alert('Terjadi error server: ' + xhr.statusText);
             }
-        } catch (error) {
-            console.error('Fetch Error:', error);
+        };
+        
+        xhr.onerror = function() {
             alert('Terjadi kesalahan koneksi.');
-        }
+        };
+
+        xhr.send(JSON.stringify({ order_id: orderId }));
     });
 });
