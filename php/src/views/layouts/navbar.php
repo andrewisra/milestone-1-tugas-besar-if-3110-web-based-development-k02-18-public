@@ -3,10 +3,6 @@
     <div class="logo"><a href="/">Nimonspedia</a></div>
   </div>
 
-  <div class="nav-center">
-    <div class="title"> Selamat datang di Citrus Market </div>
-  </div>
-
   <div class="nav-right">
     <?php if (!isset($_SESSION['user_id'])): ?>
       <a href="/login" class="btn">Masuk</a>

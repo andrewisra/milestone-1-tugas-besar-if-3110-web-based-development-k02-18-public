@@ -70,7 +70,6 @@
               Tidak dapat diubah
             </span>
           </div>
-          <span class="form-hint">Email digunakan sebagai identitas login Anda</span>
         </div>
 
         <div class="form-group">

@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../models/User.php';
 
 function ensureLoggedIn(): void {
-    if (!isset($_SESSION['user_id'])) { header('Location: ?page=login'); exit; }
+    if (!isset($_SESSION['user_id'])) { header('Location: /login'); exit; }
 }
 
 class ProfileController {
