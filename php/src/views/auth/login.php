@@ -1,4 +1,6 @@
-<?php ob_start(); ?>
+<?php 
+$title = "Masuk | Nimonspedia";
+ob_start(); ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

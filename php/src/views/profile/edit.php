@@ -1,6 +1,7 @@
-<?php 
+<?php
+  $title = 'Profil | Nimonspedia';
   $user = User::getUserDetails($GLOBALS['pdo'], $_SESSION['user_id']);
-  if (!$user) { header('Location: ?page=login'); exit; }
+  if (!$user) { header('Location: /login'); exit; }
   
   ob_start(); 
 ?>
