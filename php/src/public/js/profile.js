@@ -184,31 +184,46 @@ function submitProfileForm(form, button) {
     toggleButtonLoading(button, true);
     
     const formData = new FormData(form);
+    const xhr = new XMLHttpRequest();
     
-    fetch('?page=profile&action=update', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
+    xhr.open('POST', '?page=profile&action=update', true);
+    
+    xhr.onload = function() {
         toggleButtonLoading(button, false);
         
-        if (data.success) {
-            showToast('Profil berhasil diperbarui!', 'success');
+        if (xhr.status >= 200 && xhr.status < 300) {
+            let data;
+            try {
+                data = JSON.parse(xhr.responseText);
+            } catch (error) {
+                console.error('JSON parse error:', error);
+                showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                return;
+            }
             
-            const headerName = document.querySelector('.profile-header-text h1');
-            if (headerName) {
-                headerName.textContent = document.getElementById('name').value;
+            if (data.success) {
+                showToast('Profil berhasil diperbarui!', 'success');
+                
+                const headerName = document.querySelector('.profile-header-text h1');
+                if (headerName) {
+                    headerName.textContent = document.getElementById('name').value;
+                }
+            } else {
+                showToast(data.message || 'Gagal memperbarui profil', 'error');
             }
         } else {
-            showToast(data.message || 'Gagal memperbarui profil', 'error');
+            showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            console.error('Request error:', xhr.status, xhr.statusText);
         }
-    })
-    .catch(error => {
+    };
+    
+    xhr.onerror = function() {
         toggleButtonLoading(button, false);
         showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
-        console.error('Error:', error);
-    });
+        console.error('Network error');
+    };
+    
+    xhr.send(formData);
 }
 
 function initPasswordForm() {
@@ -266,32 +281,47 @@ function submitPasswordForm(form, button) {
     toggleButtonLoading(button, true);
     
     const formData = new FormData(form);
+    const xhr = new XMLHttpRequest();
     
-    fetch('?page=profile&action=change_password', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
+    xhr.open('POST', '?page=profile&action=change_password', true);
+    
+    xhr.onload = function() {
         toggleButtonLoading(button, false);
         
-        if (data.success) {
-            showToast('Password berhasil diubah! Anda akan diarahkan ke halaman login...', 'success');
+        if (xhr.status >= 200 && xhr.status < 300) {
+            let data;
+            try {
+                data = JSON.parse(xhr.responseText);
+            } catch (error) {
+                console.error('JSON parse error:', error);
+                showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                return;
+            }
             
-            form.reset();
-            
-            setTimeout(() => {
-                window.location.href = '?page=login';
-            }, 2000);
+            if (data.success) {
+                showToast('Password berhasil diubah! Anda akan diarahkan ke halaman login...', 'success');
+                
+                form.reset();
+                
+                setTimeout(() => {
+                    window.location.href = '?page=login';
+                }, 2000);
+            } else {
+                showToast(data.message || 'Gagal mengubah password', 'error');
+            }
         } else {
-            showToast(data.message || 'Gagal mengubah password', 'error');
+            showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            console.error('Request error:', xhr.status, xhr.statusText);
         }
-    })
-    .catch(error => {
+    };
+    
+    xhr.onerror = function() {
         toggleButtonLoading(button, false);
         showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
-        console.error('Error:', error);
-    });
+        console.error('Network error');
+    };
+    
+    xhr.send(formData);
 }
 
 function showConfirmModal(message, onConfirm) {
