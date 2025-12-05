@@ -223,3 +223,248 @@ INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtota
 
 -- Order 5 (Bahlul, Dapur Umami)
 (5, 10, 1, 320000, 320000);
+
+-- SEEDING 1000 DATA OTOMATIS (AMAN)
+DELIMITER $$
+
+CREATE PROCEDURE seed_1000_data()
+BEGIN
+  DECLARE i INT DEFAULT 9;
+  DECLARE product_counter INT DEFAULT 1;
+  DECLARE store_counter INT DEFAULT 1;
+  DECLARE p INT;
+  DECLARE oi INT;
+  DECLARE prod_rand INT;
+  DECLARE qty INT;
+  DECLARE price INT;
+  DECLARE subtotal INT;
+  DECLARE store_rand INT;
+  DECLARE total_price INT;
+  DECLARE order_id INT;
+
+  DECLARE CONTINUE HANDLER FOR SQLEXCEPTION BEGIN END;
+
+  -- SEED USERS, STORES, PRODUCTS, CATEGORY ITEMS
+    WHILE i <= 1008 DO -- sampai 1008 total, jadi 1000 user baru
+    INSERT INTO users (email, password, name, role, address, balance)
+    VALUES (
+      CONCAT('user', i, '@example.com'),
+      '$2y$10$MVUGjHv85u3Au2eBGuQ8XOghEMURczHCgJUvEEgkOOleTyKXvIDRO',
+      CONCAT('User ', i),
+      IF(i % 5 = 0, 'SELLER', 'BUYER'),
+      CONCAT('Alamat User ', i),
+      FLOOR(RAND() * 5000000)
+    );
+
+    -- Jika SELLER → buat store dan produk
+    IF (i % 5 = 0) THEN
+      INSERT INTO store (user_id, store_name, store_description, store_logo_path, balance)
+      VALUES (
+        i,
+        CONCAT('Store ', store_counter),
+        CONCAT('Deskripsi toko ke-', store_counter),
+        '/public/uploads/noimage.jpg',
+        FLOOR(RAND() * 10000000)
+      );
+
+      SET p = 1;
+      WHILE p <= 5 DO
+        INSERT INTO product (store_id, product_name, description, price, stock, main_image_path)
+        VALUES (
+          store_counter,
+          CONCAT('Produk ', product_counter),
+          CONCAT('Deskripsi produk ke-', product_counter, ' milik Store ', store_counter),
+          FLOOR(50000 + RAND() * 1000000),
+          FLOOR(10 + RAND() * 100),
+          '/public/uploads/noimage.jpg'
+        );
+
+        INSERT INTO category_item (category_id, product_id)
+        VALUES (FLOOR(1 + RAND() * 11), LAST_INSERT_ID());
+
+        SET p = p + 1;
+        SET product_counter = product_counter + 1;
+      END WHILE;
+
+      SET store_counter = store_counter + 1;
+    END IF;
+
+    SET i = i + 1;
+  END WHILE;
+
+-- SEED CART ITEMS UNTUK BUYER
+  SET i = 9;
+  WHILE i <= 1008 DO
+    IF (i % 5 != 0) THEN
+      INSERT INTO cart_item (buyer_id, product_id, quantity)
+      VALUES (
+        i,
+        FLOOR(1 + RAND() * (product_counter - 1)),
+        FLOOR(1 + RAND() * 5)
+      );
+    END IF;
+    SET i = i + 1;
+  END WHILE;
+
+  -- SEED ORDERS & ORDER ITEMS
+  SET i = 9;
+  WHILE i <= 1008 DO
+    IF (i % 5 != 0) THEN
+      SET store_rand = FLOOR(1 + RAND() * (store_counter - 1));
+      SET total_price = FLOOR(50000 + RAND() * 1000000);
+
+      INSERT INTO orders (buyer_id, store_id, total_price, shipping_address, status, confirmed_at, delivery_time, received_at)
+      VALUES (
+        i,
+        store_rand,
+        total_price,
+        CONCAT('Alamat pengiriman User ', i),
+        ELT(FLOOR(1 + RAND() * 5), 'waiting_approval', 'approved', 'rejected', 'on_delivery', 'received'),
+        NOW() - INTERVAL FLOOR(RAND() * 30) DAY,
+        NOW() - INTERVAL FLOOR(RAND() * 15) DAY,
+        NOW() - INTERVAL FLOOR(RAND() * 5) DAY
+      );
+
+      SET order_id = LAST_INSERT_ID();
+
+      SET oi = 1;
+      WHILE oi <= FLOOR(1 + RAND() * 3) DO
+        SET prod_rand = FLOOR(1 + RAND() * (product_counter - 1));
+        SET qty = FLOOR(1 + RAND() * 3);
+        SET price = FLOOR(50000 + RAND() * 500000);
+        SET subtotal = qty * price;
+
+        INSERT INTO order_items (order_id, product_id, quantity, price_at_order, subtotal)
+        VALUES (order_id, prod_rand, qty, price, subtotal);
+
+        SET oi = oi + 1;
+      END WHILE;
+    END IF;
+    SET i = i + 1;
+  END WHILE;
+END$$
+
+DELIMITER ;
+
+CALL seed_1000_data();
+
+
+-- Tambahan skema dari M2
+
+ALTER TABLE users 
+    MODIFY role ENUM('BUYER','SELLER','ADMIN') NOT NULL;
+
+CREATE TABLE auctions (
+    auction_id      INT AUTO_INCREMENT PRIMARY KEY,
+    product_id      INT NOT NULL,
+    starting_price  INT NOT NULL,
+    current_price   INT NOT NULL,
+    min_increment   INT NOT NULL,
+    quantity        INT NOT NULL,
+    start_time      DATETIME NOT NULL,
+    end_time        DATETIME NULL,
+    status          ENUM('scheduled','active','ended','cancelled') DEFAULT 'scheduled',
+    winner_id       INT NULL,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (product_id) REFERENCES product(product_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (winner_id) REFERENCES users(user_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_auction_product_id ON auctions(product_id);
+CREATE INDEX idx_auction_status ON auctions(status);
+
+CREATE TABLE auction_bids (
+    bid_id      INT AUTO_INCREMENT PRIMARY KEY,
+    auction_id  INT NOT NULL,
+    bidder_id   INT NOT NULL,
+    bid_amount  INT NOT NULL,
+    bid_time    DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (auction_id) REFERENCES auctions(auction_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (bidder_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_bid_auction_id ON auction_bids(auction_id);
+CREATE INDEX idx_bid_bidder_id ON auction_bids(bidder_id);
+
+CREATE TABLE chat_room (
+    store_id        INT NOT NULL,
+    buyer_id        INT NOT NULL,
+    last_message_at DATETIME NULL,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (store_id, buyer_id),
+
+    FOREIGN KEY (store_id) REFERENCES store(store_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (buyer_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE chat_messages (
+    message_id      INT AUTO_INCREMENT PRIMARY KEY,
+    store_id        INT NOT NULL,
+    buyer_id        INT NOT NULL,
+    sender_id       INT NOT NULL,
+    message_type    ENUM('text','image','item_preview') NOT NULL,
+    content         TEXT NOT NULL,
+    product_id      INT NULL,
+    is_read         BOOLEAN DEFAULT FALSE,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (store_id, buyer_id) REFERENCES chat_room(store_id, buyer_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    FOREIGN KEY (sender_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    FOREIGN KEY (product_id) REFERENCES product(product_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_chat_sender ON chat_messages(sender_id);
+CREATE INDEX idx_chat_product ON chat_messages(product_id);
+
+CREATE TABLE push_subscriptions (
+    subscription_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT NOT NULL,
+    endpoint        TEXT NOT NULL,
+    p256dh_key      VARCHAR(255) NOT NULL,
+    auth_key        VARCHAR(255) NOT NULL,
+    created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_push_user ON push_subscriptions(user_id);
+
+CREATE TABLE push_preferences (
+    user_id          INT PRIMARY KEY,
+    chat_enabled     BOOLEAN DEFAULT TRUE,
+    auction_enabled  BOOLEAN DEFAULT TRUE,
+    order_enabled    BOOLEAN DEFAULT TRUE,
+    updated_at       DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE TABLE user_feature_access (
+    access_id    INT AUTO_INCREMENT PRIMARY KEY,
+    user_id      INT NULL,
+    feature_name ENUM('checkout_enabled','chat_enabled','auction_enabled') NOT NULL,
+    is_enabled   BOOLEAN DEFAULT TRUE,
+    reason       TEXT NULL,
+    updated_at   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE INDEX idx_feature_user ON user_feature_access(user_id);
