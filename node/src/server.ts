@@ -1,12 +1,14 @@
 import http from "http";
 import app from "./app";
-import { env } from "./confg/env";
+import "./confg/env"; 
 // import { initSockets } from "./socket";
+
+const PORT = Number(process.env.NODE_PORT ?? process.env.PORT ?? 3000);
 
 const server = http.createServer(app);
 
 // initSockets(server);
 
-server.listen(env.port, () => {
-  console.log(`Node running on port ${env.port}`);
+server.listen(PORT, () => {
+  console.log(`Node running on port ${PORT}`);
 });
