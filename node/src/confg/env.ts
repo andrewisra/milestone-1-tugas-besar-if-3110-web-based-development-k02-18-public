@@ -1,15 +1,19 @@
-export const env = {
-  port: parseInt(process.env.NODE_PORT || "3000", 10),
+import dotenv from 'dotenv';
 
-  db: {
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASS || "",
-    database: process.env.DB_NAME || "wbd",
-  },
+dotenv.config();
 
-  jwt: {
-    secret: process.env.ADMIN_JWT_SECRET || "dev-secret",
-    expiresIn: "1h",
-  },
+export type EnvConfig = {
+  PHP_SESSION_COOKIE_NAME: string;
+  PHP_SESSION_VALIDATION_URL?: string;
 };
+
+export const env: EnvConfig = {
+  PHP_SESSION_COOKIE_NAME: process.env.PHP_SESSION_COOKIE_NAME ?? 'PHPSESSID',
+  PHP_SESSION_VALIDATION_URL: process.env.PHP_SESSION_VALIDATION_URL,
+};
+
+if (!env.PHP_SESSION_VALIDATION_URL) {
+  console.warn(
+    '[env] PHP_SESSION_VALIDATION_URL belum diset; wsAuthSession akan menolak koneksi sampai nilai ini diberikan.'
+  );
+}

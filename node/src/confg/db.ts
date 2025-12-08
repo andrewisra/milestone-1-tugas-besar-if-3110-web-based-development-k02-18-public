@@ -1,15 +1,11 @@
-import mysql from "mysql2/promise";
-import { env } from "./env";
+import mysql from 'mysql2/promise';
 
 export const pool = mysql.createPool({
-  host: env.db.host,
-  user: env.db.user,
-  password: env.db.password,
-  database: env.db.database,
+  host: process.env.DB_HOST ?? 'wbd_db',
+  user: process.env.DB_USER ?? 'root',
+  password: process.env.DB_PASS ?? 'secret',
+  database: process.env.DB_NAME ?? 'wbd',
+  waitForConnections: true,
   connectionLimit: 10,
 });
-
-export async function query<T = any>(sql: string, params: any[] = []) {
-  const [rows] = await pool.query(sql, params);
-  return rows as T[];
-}
+ 
