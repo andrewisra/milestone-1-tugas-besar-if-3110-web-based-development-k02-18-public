@@ -3,7 +3,7 @@ RUN a2enmod rewrite
 
 RUN docker-php-ext-install pdo pdo_mysql
 
-COPY ./php/src /var/www/html/
+COPY ./src /var/www/html/
 
 RUN mkdir -p /var/www/html/public/uploads && \
     chown -R www-data:www-data /var/www/html/public/uploads && \
