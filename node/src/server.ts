@@ -7,7 +7,7 @@ const PORT = Number(process.env.NODE_PORT ?? process.env.PORT ?? 3000);
 
 const server = http.createServer(app);
 
-// initSockets(server);
+const httpServer = http.createServer(app);
 
 server.listen(PORT, () => {
   console.log(`Node running on port ${PORT}`);
