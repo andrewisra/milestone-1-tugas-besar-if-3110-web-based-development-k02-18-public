@@ -88,7 +88,9 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 - **Username**: root
 - **Password**: secret
 
-### Kredensial Admin
+### Kredensial Admin (Development Only)
+> ⚠️ **WARNING**: These are default credentials for development/testing purposes only. Change these credentials before deploying to production!
+
 - **Email**: admin@gmail.com
 - **Password**: admin
 

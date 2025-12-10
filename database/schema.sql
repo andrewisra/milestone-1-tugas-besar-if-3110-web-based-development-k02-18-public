@@ -469,7 +469,9 @@ CREATE TABLE user_feature_access (
 
 CREATE INDEX idx_feature_user ON user_feature_access(user_id);
 
--- Admin user credentials: admin@gmail.com / admin
+-- ⚠️ DEVELOPMENT ONLY: Default admin credentials
+-- Email: admin@gmail.com / Password: admin
+-- WARNING: Change these credentials in production!
 INSERT INTO users (email, password, role, name, address)
 VALUES (
   'admin@gmail.com',
