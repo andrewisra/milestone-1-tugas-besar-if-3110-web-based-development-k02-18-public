@@ -469,10 +469,11 @@ CREATE TABLE user_feature_access (
 
 CREATE INDEX idx_feature_user ON user_feature_access(user_id);
 
+-- Admin user credentials: admin@gmail.com / admin
 INSERT INTO users (email, password, role, name, address)
 VALUES (
   'admin@gmail.com',
-  '$2b$10$YpVAxCNx6HYcS5/JQXkV6OwuJMZfVFjBS1iGplDKWTwWiZQJvSfxO', 
+  '$2b$10$a29L0Io/V2GND2nOUVXLZuk5sSXj/c8.XjpUzBK9Mdvg81zoOuFJu', 
   'ADMIN',
   'Super Admin',
   'HQ'

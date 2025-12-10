@@ -88,6 +88,10 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 - **Username**: root
 - **Password**: secret
 
+### Kredensial Admin
+- **Email**: admin@gmail.com
+- **Password**: admin
+
 ### Troubleshooting
 - Jika port 8000 sudah digunakan, ubah port di `docker-compose.yml` pada bagian `ports: - "8000:80"`
 - Jika terjadi error pada database, coba restart container: `docker-compose restart db`
