@@ -4,16 +4,14 @@ import bcrypt from "bcrypt";
 import { signAdminToken } from "../utils/jwt";
 
 export async function loginAdmin(email: string, password: string) {
-  const result = await pool.query(
-    "SELECT user_id, email, password, role, name FROM users WHERE email = ? LIMIT 1",
-    [email]
-  );
+  const [rows] = await pool.query(
+  "SELECT user_id, email, password, role, name FROM users WHERE email = ? LIMIT 1", [email]);
 
-  if (result.length === 0) {
-    throw new Error("Invalid credentials");
+  if (rows.length === 0) {
+    throw new Error("Invalid account");
   }
 
-  const user = result[0];
+  const user = rows[0];
 
   if (user.role !== "ADMIN") {
     throw new Error("Not admin");

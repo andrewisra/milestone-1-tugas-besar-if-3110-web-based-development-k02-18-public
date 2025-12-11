@@ -1,8 +1,16 @@
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
+// 📢 TAMBAHKAN LOGGING SEMENTARA DI SINI
+console.log(`[JWT DEBUG] Reading ADMIN_JWT_SECRET: ${process.env.ADMIN_JWT_SECRET}`);
+console.log(`[JWT DEBUG] Is using fallback "dev-secret"? ${!process.env.ADMIN_JWT_SECRET}`);
+
+const JWT_SECRET = process.env.ADMIN_JWT_SECRET || "dev-secret";
+// 📢 Tampilkan nilai yang akhirnya digunakan
+console.log(`[JWT DEBUG] Final JWT_SECRET in use: ${JWT_SECRET}`); 
+
 const EXPIRES_IN = "1h";
 
+// ... sisa kode
 export interface AdminJwtPayload {
   user_id: number;
   email: string;

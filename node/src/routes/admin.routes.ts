@@ -10,18 +10,20 @@ import {
 } from "../services/AdminServices";
 
 import { adminJwtMiddleware } from "../middleware/adminJwt";
+import { adminLoginLimiter } from "../middleware/rateLimiter";
 
 const router = Router();
 
 // LOGIN
-router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const data = await loginAdmin(email, password);
-    res.json(data);
-  } catch (err: any) {
-    res.status(401).json({ message: err.message });
-  }
+router.post("/login", adminLoginLimiter, async (req, res) => { // ⬅️ Tambahkan middleware di sini
+    try {
+        const { email, password } = req.body;
+        const data = await loginAdmin(email, password);
+        res.json(data);
+    } catch (err: any) {
+        // Pastikan Anda mengembalikan 401 (Unauthorized) untuk kegagalan kredensial
+        res.status(401).json({ message: err.message });
+    }
 });
 
 // LIST USERS
