@@ -5,7 +5,10 @@ export interface FlagCheckResult {
   reason: string | null;
 }
 
-export const checkFeatureAccess = async (userId: number, featureName: string): Promise<FlagCheckResult> => {
+export const checkFeatureAccess = async (
+  userId: number | null,
+  featureName: string
+): Promise<FlagCheckResult> => {
   const query = `
     SELECT is_enabled, reason, user_id
     FROM user_feature_access
@@ -29,7 +32,7 @@ export const checkFeatureAccess = async (userId: number, featureName: string): P
   };
 };
 
-export const getAllUserFlags = async (userId: number) => {
+export const getAllUserFlags = async (userId: number | null) => {
   const features = ['checkout_enabled', 'chat_enabled', 'auction_enabled'];
   const result: Record<string, FlagCheckResult> = {};
 

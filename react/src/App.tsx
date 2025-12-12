@@ -1,4 +1,3 @@
-// react/src/App.tsx
 import React from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
 
@@ -8,8 +7,10 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { UserListPage } from './pages/admin/UserListPage';
 import { FeatureFlagManagementPage } from './pages/admin/FeatureFlagManagementPage';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import AuctionListPage from './pages/auctions/AuctionListPage';
+import AuctionDetailPage from './pages/auctions/AuctionDetailPage';
 
-import { FeatureDisabledPage } from './pages/FeatureDisabledPage';
+import FeatureDisabledPage from './pages/FeatureDisabledPage';
 
 const AuctionPlaceholder = () => <div className="p-10 text-center"><h1>Auction Page (React)</h1></div>;
 const ChatPlaceholder = () => <div className="p-10 text-center"><h1>Chat Page (React)</h1></div>;
@@ -32,7 +33,9 @@ function App() {
                 <Route path="flags/:userId" element={<FeatureFlagManagementPage />} />
             </Route>
 
-            <Route path="/auctions" element={<AuctionPlaceholder />} /> 
+            <Route path="/auctions" element={<AuctionListPage />} /> 
+            <Route path="/auctions/page/:page" element={<AuctionListPage />} />
+            <Route path="/auctions/:id" element={<AuctionDetailPage />} />
             <Route path="/auctions/*" element={<AuctionPlaceholder />} />
 
             <Route path="/chat" element={<ChatPlaceholder />} />

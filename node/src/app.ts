@@ -4,7 +4,7 @@ import cookieParser from "cookie-parser";
 
 import adminRoutes from "./routes/admin.routes";
 import flagRoutes from "./routes/flags.routes";
-// import auctionRoutes from "./routes/auction.routes";
+import auctionRoutes from "./routes/auction.routes";
 // import chatRoutes from "./routes/chat.routes";
 // import pushRoutes from "./routes/push.routes";
 
@@ -18,7 +18,7 @@ app.use(cookieParser());
 
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/flags", flagRoutes);
-// app.use("/api/auction", auctionRoutes);
+app.use("/api/auction", auctionRoutes);
 // app.use("/api/chat", chatRoutes);
 // app.use("/api/push", pushRoutes);
 

@@ -40,9 +40,11 @@ services:
       - DB_HOST=db
       - DB_NAME=wbd
       - DB_USER=root
-      - DB_PASS=secret
+      - DB_PASS=secret  
       - ADMIN_JWT_SECRET=supersecretjwt
       - USER_JWT_SECRET=anothersecretjwt
+      - PHP_SESSION_COOKIE_NAME=PHPSESSID
+      - PHP_SESSION_VALIDATION_URL=http://app/api/session/validate
     depends_on:
       - db
 

@@ -1,13 +1,20 @@
-import http from "http";
-import app from "./app";
-import "./confg/env"; 
-// import { initSockets } from "./socket";
+import http from 'http';
+import { Server } from 'socket.io';
+import app from './app';
+import './confg/env';
+import { registerSockets } from './socket';
 
 const PORT = Number(process.env.NODE_PORT ?? process.env.PORT ?? 3000);
 
 const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+    credentials: true,
+  },
+});
 
-const httpServer = http.createServer(app);
+registerSockets(io);
 
 server.listen(PORT, () => {
   console.log(`Node running on port ${PORT}`);

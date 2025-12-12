@@ -15,6 +15,7 @@ require_once __DIR__ . '/controllers/CheckoutController.php';
 require_once __DIR__ . '/controllers/BuyerOrderController.php';
 require_once __DIR__ . '/controllers/BalanceController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/models/User.php';
 
 
 $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -222,6 +223,42 @@ switch ($request_uri) {
             echo "Method Not Allowed";
         }
         break;
+
+    case '/api/session/validate':
+        header('Content-Type: application/json');
+        if ($method !== 'GET') {
+            http_response_code(405);
+            echo json_encode(['error' => 'Method Not Allowed']);
+            exit;
+        }
+        if (!isset($_SESSION['user_id'])) {
+            http_response_code(401);
+            echo json_encode(['error' => 'UNAUTHENTICATED']);
+            exit;
+        }
+        $uid = (int)$_SESSION['user_id'];
+        $user = User::findById($pdo, $uid);
+        if (!$user) { http_response_code(401); echo json_encode(['error' => 'UNAUTHENTICATED']); exit; }
+
+        $featureFlags = ['chat_enabled'=>true,'auction_enabled'=>true,'checkout_enabled'=>true];
+        $stmt = $pdo->prepare("SELECT feature_name, is_enabled FROM user_feature_access WHERE user_id = :uid OR user_id IS NULL");
+        $stmt->execute([':uid'=>$uid]);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $featureFlags[$row['feature_name']] = (bool)$row['is_enabled'];
+        }
+
+        echo json_encode([
+            'user' => [
+                'user_id'=>$user['user_id'],
+                'email'=>$user['email'],
+                'name'=>$user['name'],
+                'role'=>$user['role'],
+                'balance'=>$user['balance'],
+            ],
+            'feature_flags' => $featureFlags,
+        ]);
+        exit;
+
 
     default:
         http_response_code(404);

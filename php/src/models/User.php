@@ -35,4 +35,10 @@ class User {
         $stmt->execute([$userId]);
         return $stmt->fetch() ?: null;
     }
+
+  public static function findById(PDO $pdo, int $userId): ?array {
+    $stmt = $pdo->prepare('SELECT * FROM users WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    return $stmt->fetch() ?: null;
+  }
 }
