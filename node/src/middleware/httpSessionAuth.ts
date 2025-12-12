@@ -56,11 +56,13 @@ export async function httpSessionAuth(
       return res.status(401).json({ message: 'UNAUTHENTICATED' });
     }
 
+    const normalizedRole = String(data.user.role || '').toUpperCase();
+
     req.user = {
       user_id: data.user.user_id,
       email: data.user.email,
       name: data.user.name,
-      role: data.user.role,
+      role: normalizedRole as HttpUser['role'],
       balance: data.user.balance,
     };
 

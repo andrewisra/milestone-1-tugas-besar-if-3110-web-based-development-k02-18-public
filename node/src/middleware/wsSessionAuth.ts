@@ -88,7 +88,7 @@ export async function wsAuthSession(socket: Socket, next: (err?: Error) => void)
       user_id: data.user.user_id,
       email: data.user.email,
       name: data.user.name,
-      role: data.user.role,
+      role: String(data.user.role || '').toUpperCase() as WsUser['role'],
       balance: data.user.balance,
     };
 

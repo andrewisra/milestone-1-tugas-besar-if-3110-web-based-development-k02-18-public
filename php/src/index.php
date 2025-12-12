@@ -252,7 +252,7 @@ switch ($request_uri) {
                 'user_id'=>$user['user_id'],
                 'email'=>$user['email'],
                 'name'=>$user['name'],
-                'role'=>$user['role'],
+                'role'=> strtoupper($user['role']),
                 'balance'=>$user['balance'],
             ],
             'feature_flags' => $featureFlags,

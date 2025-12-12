@@ -254,8 +254,9 @@ export default function AuctionDetailPage() {
   }
 
   const minBid = auction.current_price + auction.min_increment;
-  const isSeller = sessionUser?.role === 'SELLER';
-  const isBuyer = sessionUser?.role === 'BUYER';
+  const userRole = sessionUser?.role ? String(sessionUser.role).toUpperCase() : undefined;
+  const isSeller = userRole === 'SELLER';
+  const isBuyer = userRole === 'BUYER';
   const canCancel = isSeller && (auction.status === 'scheduled' || (auction.status === 'active' && bids.length === 0));
   const canStop = isSeller && auction.status === 'active';
   const isActive = auction.status === 'active';

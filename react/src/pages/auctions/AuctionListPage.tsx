@@ -182,7 +182,8 @@ export default function AuctionListPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 320px))',
+              justifyContent: 'center',
               gap: 16,
             }}
           >

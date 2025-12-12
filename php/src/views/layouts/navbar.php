@@ -22,6 +22,7 @@
         <a href="/store?id=<?= $_SESSION['store_id'] ?>">
             <?= htmlspecialchars($_SESSION['store_name']) ?>
         </a>
+        <a href="/auctions/">Lelang</a>
         <span class="balance-display">Balance: Rp <?= $balance ?></span>
       <?php endif; ?>
 
