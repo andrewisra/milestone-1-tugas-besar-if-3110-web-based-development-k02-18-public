@@ -19,12 +19,13 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
     const { token } = useAdminAuth();
     const { triggerToast } = useToast();
     
-    // Default state
     const [flags, setFlags] = useState<UserFlag[]>([
         { name: 'checkout_enabled', is_enabled: true },
         { name: 'chat_enabled', is_enabled: true },
         { name: 'auction_enabled', is_enabled: true },
     ]);
+
+    const [initialFlags, setInitialFlags] = useState<UserFlag[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [reason, setReason] = useState('');
 
@@ -38,11 +39,16 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
             const json = await response.json();
             
             if (json.data && Array.isArray(json.data)) {
-                setFlags(prevFlags => prevFlags.map(defaultFlag => {
+                const mappedFlags = flags.map(defaultFlag => {
                     const found = json.data.find((f: any) => f.feature_name === defaultFlag.name);
-                    // Convert 1/0 to boolean if needed
-                    return found ? { name: defaultFlag.name, is_enabled: !!found.is_enabled } : defaultFlag;
-                }));
+                    const dbValue = found ? (found.is_enabled === 1 || found.is_enabled === true) : true;
+                    return { name: defaultFlag.name, is_enabled: dbValue };
+                });
+
+                setFlags(mappedFlags);
+                setInitialFlags(mappedFlags);
+            } else {
+                setInitialFlags(flags);
             }
         } catch (err: any) {
             triggerToast('error', `Error: ${err.message}`);
@@ -55,13 +61,13 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
 
     const handleUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (reason.trim().length < 10) {
-            triggerToast('error', 'Reason min 10 characters required.');
-            return;
+        
+        if (!hasChanges || reason.trim().length < 10) {
+            return; 
         }
+
         setIsLoading(true);
 
-        // ⚠️ FIX: Transform Array ke Object Payload sesuai Backend
         const payload: Record<string, any> = {};
         flags.forEach(f => {
             payload[f.name] = {
@@ -81,8 +87,10 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
             });
 
             if (!response.ok) throw new Error('Failed update');
+            
             triggerToast('success', `Flags updated for ${userName}`);
             setReason('');
+            setInitialFlags(flags);
         } catch (err: any) {
             triggerToast('error', err.message);
         } finally {
@@ -94,26 +102,91 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
         setFlags(prev => prev.map(f => f.name === name ? { ...f, is_enabled: !f.is_enabled } : f));
     };
 
-    if (isLoading) return <LoadingSpinner />;
+    const hasChanges = flags.some((flag, index) => {
+        const initial = initialFlags[index];
+        return initial && flag.is_enabled !== initial.is_enabled;
+    });
+
+    const isSaveDisabled = !hasChanges || reason.trim().length < 10 || isLoading;
+
+    if (isLoading && initialFlags.length === 0) return <LoadingSpinner />;
 
     return (
-        <form onSubmit={handleUpdate} className="bg-white p-6 rounded shadow space-y-4">
-            <h3 className="font-bold border-b pb-2">User Flags: {userName}</h3>
-            {flags.map(f => (
-                <div key={f.name} className="flex justify-between items-center border-b p-2">
-                    <span className="uppercase text-sm font-medium">{f.name.replace('_', ' ')}</span>
-                    <input type="checkbox" checked={f.is_enabled} onChange={() => toggleFlag(f.name)} className="w-5 h-5" />
+        <form onSubmit={handleUpdate} className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+                <div>
+                    <h3 className="text-lg font-bold text-gray-800">User Settings</h3>
+                    <p className="text-sm text-gray-500">Manage access for <span className="font-semibold text-blue-600">{userName}</span></p>
                 </div>
-            ))}
-            <div>
-                <label className="text-sm font-bold">Reason (Min 10 chars)</label>
+                <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-bold border border-gray-200">
+                    ID: {userId}
+                </div>
+            </div>
+            
+            <div className="space-y-4">
+                {flags.map((f) => (
+                    <div 
+                        key={f.name}
+                        className={`flex justify-between items-center p-4 rounded-lg border-2 transition-all ${
+                            f.is_enabled 
+                                ? 'border-green-200 bg-green-50' 
+                                : 'border-orange-200 bg-orange-50'
+                        }`}
+                    >
+                        <div className="flex flex-col">
+                            <span className={`text-sm font-bold uppercase tracking-wider ${f.is_enabled ? 'text-green-800' : 'text-orange-800'}`}>
+                                {f.name.replace('_', ' ')}
+                            </span>
+                            <span className={`text-xs font-bold mt-1 ${f.is_enabled ? 'text-green-600' : 'text-orange-600'}`}>
+                                {f.is_enabled ? '● ACTIVE' : '● DISABLED'}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => toggleFlag(f.name)}
+                            className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+                                f.is_enabled ? 'bg-green-500 focus:ring-green-300' : 'bg-gray-300 focus:ring-orange-300'
+                            }`}
+                        >
+                            <span className="sr-only">Toggle {f.name}</span>
+                            <span
+                                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform duration-200 ease-in-out shadow-sm ${
+                                    f.is_enabled ? 'translate-x-7' : 'translate-x-1'
+                                }`}
+                            />
+                        </button>
+                    </div>
+                ))}
+            </div>
+            
+            <div className="mt-6 pt-4 border-t border-gray-100">
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Reason for Change <span className="text-orange-500">*</span>
+                </label>
                 <textarea 
                     value={reason} onChange={e => setReason(e.target.value)} 
-                    className="w-full border p-2 rounded" required minLength={10} 
+                    className="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-shadow text-sm" 
+                    placeholder="Describe why you are changing these settings (Min 10 chars)..."
+                    rows={3}
                 />
+                {!hasChanges && reason.length >= 10 && (
+                    <p className="text-xs text-orange-500 mt-2 font-medium">
+                        * Please modify at least one feature status to save changes.
+                    </p>
+                )}
             </div>
-            <button type="submit" disabled={isLoading || reason.length < 10} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-gray-400">
-                Save Changes
+            
+            <button 
+                type="submit" 
+                disabled={isSaveDisabled} 
+                className={`mt-4 w-full py-3 rounded-lg font-bold transition-all shadow-lg 
+                    ${isSaveDisabled 
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' 
+                        : 'bg-gray-900 text-white hover:bg-black active:scale-[0.99] shadow-gray-200'
+                    }`}
+            >
+                {isLoading ? 'Saving...' : 'Save Changes'}
             </button>
         </form>
     );

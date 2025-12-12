@@ -3,7 +3,7 @@ import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { useToast } from '../../context/ToastControl';
 import { UserTable } from '../../components/admin/UserTable';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
-import { useDebounce } from '../../hooks/useDebounce'; // ⚠️ Import hook baru
+import { useDebounce } from '../../hooks/useDebounce';
 
 export function UserListPage() {
     const { token } = useAdminAuth();
@@ -15,8 +15,7 @@ export function UserListPage() {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
-    // ⚠️ FIX: Gunakan debounce value
-    const debouncedSearch = useDebounce(search, 500); 
+    const debouncedSearch = useDebounce(search, 300); 
 
     const fetchUsers = useCallback(async (pageNum: number, searchQuery: string) => {
         if (!token) return;
@@ -28,7 +27,6 @@ export function UserListPage() {
             if (!res.ok) throw new Error(data.message);
             
             setUsers(data.data || []);
-            // Asumsi backend kirim total page, kalau tidak ada default 1
             setTotalPages(data.totalPages || 10); 
         } catch (err: any) {
             triggerToast('error', err.message);
@@ -37,16 +35,14 @@ export function UserListPage() {
         }
     }, [token, triggerToast]);
 
-    // ⚠️ FIX: Trigger fetch saat debouncedSearch berubah, bukan saat ketik
     useEffect(() => {
-        setPage(1); // Reset page saat search berubah
+        setPage(1);
         fetchUsers(1, debouncedSearch);
     }, [debouncedSearch, fetchUsers]);
 
-    // Handle pagination change
     useEffect(() => {
         fetchUsers(page, debouncedSearch);
-    }, [page]); // Hapus debouncedSearch/fetchUsers dari sini agar tidak double call
+    }, [page]);
 
     return (
         <div className="p-6">

@@ -20,7 +20,7 @@ export function AdminDashboardPage() {
                 <h1 className="text-xl font-bold" style={{color: 'var(--primary-strong)'}}>Nimonspedia Admin Panel</h1>
                 <div className="flex items-center space-x-4">
                     <span className="text-sm text-muted">Welcome, <span className="font-semibold text-text">{admin?.email || 'Admin'}</span>!</span>
-                    <button onClick={handleLogout} className="text-sm text-red-500 hover:text-red-700 font-medium transition-colors duration-200">
+                    <button onClick={handleLogout} className="text-sm text-orange-500 hover:text-orange-700 font-medium transition-colors duration-200">
                         Logout
                     </button>
                 </div>
