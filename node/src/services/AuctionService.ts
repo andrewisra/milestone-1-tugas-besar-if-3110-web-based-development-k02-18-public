@@ -124,6 +124,19 @@ class AuctionService {
     if ((rows as any).length === 0) return null;
     const row = (rows as any)[0];
 
+    if (row.status === 'active' && !row.end_time) {
+      const fallbackEnd = new Date(Date.now() + 15_000);
+      await pool.query(
+        `
+        UPDATE auctions
+        SET end_time = ?
+        WHERE auction_id = ?
+        `,
+        [fallbackEnd, auctionId]
+      );
+      row.end_time = fallbackEnd;
+    }
+
     return {
       auction_id: row.auction_id,
       product_id: row.product_id,
@@ -226,13 +239,15 @@ class AuctionService {
         }
       }
 
+      const endTime = status === 'active' ? new Date(Date.now() + 15_000) : null;
+
       const [insertResult] = await conn.query(
         `
         INSERT INTO auctions
           (product_id, starting_price, current_price, min_increment, quantity, start_time, end_time, status, winner_id)
-        VALUES (?, ?, ?, ?, ?, ?, NULL, ?, NULL)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
         `,
-        [productId, startingPrice, startingPrice, minIncrement, quantity, new Date(startTs), status]
+        [productId, startingPrice, startingPrice, minIncrement, quantity, new Date(startTs), endTime, status]
       );
 
       const auctionId = (insertResult as any).insertId as number;
@@ -577,7 +592,24 @@ class AuctionService {
       `
     );
 
-    return rows as Array<{ auction_id: number; end_time: Date | null }>;
+    const parsed = rows as Array<{ auction_id: number; end_time: Date | null }>;
+
+    for (const row of parsed) {
+      if (!row.end_time) {
+        const fallback = new Date(Date.now() + 15_000);
+        await pool.query(
+          `
+          UPDATE auctions
+          SET end_time = ?
+          WHERE auction_id = ?
+          `,
+          [fallback, row.auction_id]
+        );
+        row.end_time = fallback;
+      }
+    }
+
+    return parsed;
   }
 
   async getDueScheduledAuctions(): Promise<Array<{ auction_id: number }>> {
@@ -647,10 +679,11 @@ class AuctionService {
       await conn.query(
         `
         UPDATE auctions
-        SET status = 'active'
+        SET status = 'active',
+            end_time = ?
         WHERE auction_id = ?
         `,
-        [auctionId]
+        [new Date(Date.now() + 15_000), auctionId]
       );
 
       await conn.commit();
