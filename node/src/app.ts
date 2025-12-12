@@ -6,8 +6,8 @@ import adminRoutes from "./routes/admin.routes";
 import flagRoutes from "./routes/flags.routes";
 import auctionRoutes from "./routes/auction.routes";
 import sessionRoutes from "./routes/session.routes";
-// import chatRoutes from "./routes/chat.routes";
-// import pushRoutes from "./routes/push.routes";
+import chatRoutes from "./routes/chat.routes";
+import pushRoutes from "./routes/push.routes";
 
 const app = express();
 
@@ -21,7 +21,7 @@ app.use("/api/session", sessionRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/flags", flagRoutes);
 app.use("/api/auction", auctionRoutes);
-// app.use("/api/chat", chatRoutes);
-// app.use("/api/push", pushRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/push", pushRoutes);
 
 export default app;

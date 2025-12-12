@@ -11,9 +11,10 @@ import AuctionListPage from './pages/auctions/AuctionListPage';
 import AuctionDetailPage from './pages/auctions/AuctionDetailPage';
 
 import FeatureDisabledPage from './pages/FeatureDisabledPage';
+import ChatPage from './pages/chat/ChatPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 const AuctionPlaceholder = () => <div className="p-10 text-center"><h1>Auction Page (React)</h1></div>;
-const ChatPlaceholder = () => <div className="p-10 text-center"><h1>Chat Page (React)</h1></div>;
 
 function App() {
     return (
@@ -38,8 +39,9 @@ function App() {
             <Route path="/auctions/:id" element={<AuctionDetailPage />} />
             <Route path="/auctions/*" element={<AuctionPlaceholder />} />
 
-            <Route path="/chat" element={<ChatPlaceholder />} />
-            <Route path="/chat/*" element={<ChatPlaceholder />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat/*" element={<ChatPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
 
             <Route path="/feature-disabled" element={<FeatureDisabledPage />} />
             

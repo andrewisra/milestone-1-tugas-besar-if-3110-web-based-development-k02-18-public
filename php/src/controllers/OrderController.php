@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/Order.php';
 require_once __DIR__ . '/../models/Store.php';
+require_once __DIR__ . '/NotificationController.php';
 
 class OrderController {
     private $pdo;
@@ -81,9 +82,16 @@ class OrderController {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'message' => 'Anda tidak berhak approve order ini.']);
                 exit;
-            }
+            }            $this->orderModel->updateOrderStatus((int)$order_id, 'approved');
 
-            $this->orderModel->updateOrderStatus((int)$order_id, 'approved');
+            // Send notification to buyer
+            NotificationController::notifyOrderStatus(
+                $this->pdo,
+                (int)$order['buyer_id'],
+                (int)$order_id,
+                'approved',
+                $order['product_name'] ?? ''
+            );
 
             echo json_encode(['success' => true, 'message' => 'Order disetujui.']);
             exit;
@@ -131,10 +139,18 @@ class OrderController {
             $updateData = [
                 'status' => 'rejected',
                 'rejection_reason' => $reason
-            ];
-            $this->orderModel->updateOrder((int)$order_id, $updateData);
+            ];            $this->orderModel->updateOrder((int)$order_id, $updateData);
 
             $this->pdo->commit();
+
+            // Send notification to buyer
+            NotificationController::notifyOrderStatus(
+                $this->pdo,
+                (int)$order['buyer_id'],
+                (int)$order_id,
+                'rejected',
+                $order['product_name'] ?? ''
+            );
 
             echo json_encode(['success' => true, 'message' => 'Order ditolak dan dana telah di-refund.']);
             exit;
@@ -175,13 +191,20 @@ class OrderController {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'message' => 'Anda tidak berhak mengirim order ini.']);
                 exit;
-            }
-
-            $updateData = [
+            }            $updateData = [
                 'status' => 'on_delivery',
                 'delivery_time' => $delivery_time
             ];
             $this->orderModel->updateOrder((int)$order_id, $updateData);
+
+            // Send notification to buyer
+            NotificationController::notifyOrderStatus(
+                $this->pdo,
+                (int)$order['buyer_id'],
+                (int)$order_id,
+                'on_delivery',
+                $order['product_name'] ?? ''
+            );
 
             echo json_encode(['success' => true, 'message' => 'Order telah dikirim.']);
             exit;

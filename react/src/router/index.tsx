@@ -1,6 +1,5 @@
 import React from 'react';
 import { Navigate, useRoutes } from 'react-router-dom';
-import { NotFound } from '../pages/NotFound';
 import FeatureDisabledPage from '../pages/FeatureDisabledPage';
 
 import AuctionListPage from '../pages/auctions/AuctionListPage';
@@ -11,6 +10,9 @@ import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { UserListPage } from '../pages/admin/UserListPage';
 import { FeatureFlagManagementPage } from '../pages/admin/FeatureFlagManagementPage';
 import { ProtectedRoute } from '../components/layout/ProtectedRoute';
+import ChatPage from '../pages/chat/ChatPage';
+import ChatListPage from '../pages/chat/ChatListPage';
+import NotificationsPage from '../pages/NotificationsPage';
 
 function NotFoundPage() {
   return (
@@ -43,6 +45,18 @@ export default function AppRoutes() {
     { 
         path: '/feature-disabled', 
         element: <FeatureDisabledPage /> 
+    },
+    { 
+        path: '/chat', 
+        element: <ChatListPage /> 
+    },
+    { 
+        path: '/chat/room', 
+        element: <ChatPage /> 
+    },
+    {
+        path: '/notifications',
+        element: <NotificationsPage />
     },
 
     {

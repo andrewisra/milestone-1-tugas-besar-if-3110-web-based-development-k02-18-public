@@ -4,6 +4,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelBtn = document.getElementById("cancel-topup");
   const form = document.getElementById("topup-form");
 
+  // Notification badge logic
+  const notifBadge = document.getElementById("notif-badge");
+  
+  async function fetchUnreadCount() {
+    try {
+      const res = await fetch("/api/notifications/unread-count", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        const count = data.unread_count || 0;
+        if (notifBadge) {
+          if (count > 0) {
+            notifBadge.textContent = count > 99 ? "99+" : count;
+            notifBadge.classList.remove("hidden");
+          } else {
+            notifBadge.classList.add("hidden");
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch notification count:", err);
+    }
+  }
+
+  // Fetch unread count on load and every 30 seconds
+  if (notifBadge) {
+    fetchUnreadCount();
+    setInterval(fetchUnreadCount, 30000);
+  }
+
   if (!balanceBtn) return;
 
   balanceBtn.addEventListener("click", (e) => {

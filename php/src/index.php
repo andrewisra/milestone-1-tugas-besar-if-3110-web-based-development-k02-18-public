@@ -15,6 +15,8 @@ require_once __DIR__ . '/controllers/CheckoutController.php';
 require_once __DIR__ . '/controllers/BuyerOrderController.php';
 require_once __DIR__ . '/controllers/BalanceController.php';
 require_once __DIR__ . '/controllers/StoreController.php';
+require_once __DIR__ . '/controllers/ChatController.php';
+require_once __DIR__ . '/controllers/NotificationController.php';
 require_once __DIR__ . '/models/User.php';
 
 
@@ -257,8 +259,52 @@ switch ($request_uri) {
             ],
             'feature_flags' => $featureFlags,
         ]);
-        exit;
+        exit;    case '/api/notifications':
+        if ($method === 'GET') {
+            $controller = new NotificationController($pdo);
+            $controller->getNotifications();
+        }
+        break;
 
+    case '/api/notifications/mark-read':
+        if ($method === 'POST') {
+            $controller = new NotificationController($pdo);
+            $controller->markRead();
+        }
+        break;
+
+    case '/api/notifications/unread-count':
+        if ($method === 'GET') {
+            $controller = new NotificationController($pdo);
+            $controller->getUnreadCount();
+        }
+        break;    case '/chat/history':
+        if ($method === 'GET') {
+            $controller = new ChatController($pdo);
+            return $controller->getHistory();
+        }
+        break;
+
+    case '/chat/send':
+        if ($method === 'POST') {
+            $controller = new ChatController($pdo);
+            return $controller->send();
+        }
+        break;
+
+    case '/chat/conversations':
+        if ($method === 'GET') {
+            $controller = new ChatController($pdo);
+            $controller->getConversations();
+        }
+        break;
+
+    case '/chat/search-users':
+        if ($method === 'GET') {
+            $controller = new ChatController($pdo);
+            $controller->searchUsers();
+        }
+        break;
 
     default:
         http_response_code(404);

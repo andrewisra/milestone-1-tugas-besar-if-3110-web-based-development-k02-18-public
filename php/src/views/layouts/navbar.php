@@ -10,15 +10,17 @@
     <?php else: ?>
       <?php 
         $balance = number_format($_SESSION['balance'] ?? 0, 0, ',', '.');
-      ?>
-
-      <?php if ($_SESSION['role'] === 'buyer'): ?>
+      ?>      <?php if ($_SESSION['role'] === 'buyer'): ?>
+        <a href="/chat?room=general">💬 Chat</a>
+        <a href="/notifications" class="notif-link" id="notif-link" title="Notifikasi">🔔<span id="notif-badge" class="notif-badge hidden">0</span></a>
         <a href="/auctions/">Lelang</a>
         <a href="/cart">🛒</a>
         <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
         <a href="/order-history">Pesanan Saya</a>
         <a href="#" id="balance-btn" class="balance-link">Balance: Rp<?= $balance ?></a>
       <?php else: ?>
+        <a href="/chat?room=general">💬 Chat</a>
+        <a href="/notifications" class="notif-link" id="notif-link" title="Notifikasi">🔔<span id="notif-badge" class="notif-badge hidden">0</span></a>
         <a href="/dashboard">Dashboard</a>
         <a href="/store?id=<?= $_SESSION['store_id'] ?>">
             <?= htmlspecialchars($_SESSION['store_name']) ?>

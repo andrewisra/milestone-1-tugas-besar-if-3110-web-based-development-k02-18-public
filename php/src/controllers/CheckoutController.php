@@ -3,6 +3,7 @@ require_once __DIR__ . '/../models/CartItem.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Product.php';
 require_once __DIR__ . '/../models/Order.php';
+require_once __DIR__ . '/NotificationController.php';
 
 class CheckoutController {
     private $pdo;
@@ -126,9 +127,7 @@ class CheckoutController {
             if ($user['balance'] < $grandTotal) {
                 throw new Exception('Saldo Anda tidak mencukupi untuk transaksi ini.');
             }
-            User::updateBalance($this->pdo, $buyer_id, -$grandTotal);
-
-            foreach ($stores as $store_id => $storeData) {
+            User::updateBalance($this->pdo, $buyer_id, -$grandTotal);            foreach ($stores as $store_id => $storeData) {
                 
                 $orderData = [
                     'buyer_id' => $buyer_id,
@@ -138,6 +137,31 @@ class CheckoutController {
                     'status' => 'waiting_approval' 
                 ];
                 $order_id = $this->orderModel->createOrder($orderData);
+
+                // Get seller user_id and product names for notification
+                $storeStmt = $this->pdo->prepare("SELECT user_id FROM stores WHERE store_id = ?");
+                $storeStmt->execute([$store_id]);
+                $storeOwner = $storeStmt->fetch(PDO::FETCH_ASSOC);
+                
+                $productNames = array_map(function($item) {
+                    return $item['product_name'];
+                }, $storeData['items']);
+                $productNamesStr = implode(', ', array_slice($productNames, 0, 3));
+                if (count($productNames) > 3) {
+                    $productNamesStr .= ' +' . (count($productNames) - 3) . ' more';
+                }
+
+                // Notify seller of new order
+                if ($storeOwner) {
+                    NotificationController::notifyNewOrder(
+                        $this->pdo,
+                        (int)$storeOwner['user_id'],
+                        (int)$order_id,
+                        $user['name'] ?? 'Buyer',
+                        $productNamesStr,
+                        $storeData['subtotal']
+                    );
+                }
 
                 foreach ($storeData['items'] as $item) {
                     $orderItemData = [
