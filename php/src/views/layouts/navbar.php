@@ -13,6 +13,7 @@
       ?>
 
       <?php if ($_SESSION['role'] === 'buyer'): ?>
+        <a href="/auctions/">Lelang</a>
         <a href="/cart">🛒</a>
         <a href="/profile"><?= htmlspecialchars($_SESSION['name']) ?></a>
         <a href="/order-history">Pesanan Saya</a>

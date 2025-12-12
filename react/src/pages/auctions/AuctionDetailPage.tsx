@@ -40,7 +40,6 @@ export default function AuctionDetailPage() {
     user_id: number;
   } | null>(null);
 
-  // initial fetch
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -71,7 +70,6 @@ export default function AuctionDetailPage() {
     };
   }, [auctionId, navigate]);
 
-  // fetch session info (role) to decide seller controls
   useEffect(() => {
     let cancelled = false;
     async function fetchSession() {
@@ -96,7 +94,6 @@ export default function AuctionDetailPage() {
     };
   }, []);
 
-  // WebSocket join room
   useEffect(() => {
     const socket = getAuctionSocket();
 
@@ -137,7 +134,6 @@ export default function AuctionDetailPage() {
     };
   }, [auctionId, totalBids]);
 
-  // Periodic resync to correct drift (server is source of truth)
   useEffect(() => {
     const id = window.setInterval(async () => {
       try {
@@ -192,7 +188,6 @@ export default function AuctionDetailPage() {
 
     socket.emit('place_bid', { auctionId, amount: bidAmount });
 
-    // Fail-safe to clear loading if no response events
     setTimeout(() => setPlacing(false), 4000);
     setBidAmount('');
   };
@@ -288,7 +283,6 @@ export default function AuctionDetailPage() {
           gap: 20,
         }}
       >
-        {/* Product Info */}
         <div className="card" style={{ padding: 16 }}>
           <img
             src={auction.product_image}
@@ -313,7 +307,6 @@ export default function AuctionDetailPage() {
           />
         </div>
 
-        {/* Auction Info + Bid Form */}
         <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: 10 }}>
             <h2 style={{ fontWeight: 700, marginBottom: 4 }}>Informasi Lelang</h2>
@@ -361,7 +354,6 @@ export default function AuctionDetailPage() {
             </div>
           )}
 
-          {/* Bid form untuk buyer; seller bisa disembunyikan pakai role di AuthContext */}
           <div>
             <h2 style={{ fontWeight: 700, marginBottom: 6 }}>Pasang Bid</h2>
             <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 8 }}>
