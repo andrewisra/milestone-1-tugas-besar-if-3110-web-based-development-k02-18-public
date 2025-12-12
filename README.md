@@ -12,6 +12,7 @@
 ## Table of Contents <a name="table-of-contents"></a>
 
 - [Overview](#overview)
+- [Tech Stack](#tech-stack)
 - [Requirement](#requirement)
 - [How to install](#how-to-install)
 - [How to Run](#how-to-run)
@@ -24,6 +25,20 @@
 -----------------
 Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna untuk berperan sebagai buyer (pembeli) atau seller (penjual). Platform ini dibangun menggunakan PHP dengan arsitektur MVC (Model-View-Controller) dan menggunakan MySQL sebagai database.
 
+Nimonspedia v2.1 adalah evolusi dari platform e-commerce sebelumnya. Pada Milestone 2 ini, kami melakukan migrasi arsitektur dari Monolith PHP menjadi Hybrid Architecture.
+
+Aplikasi ini sekarang menggabungkan:
+1.  **Legacy PHP (Monolith)**: Menangani fitur inti (Home, Product, Cart, Profile) secara server-side rendering.
+2.  **React (SPA)**: Menangani fitur interaktif tinggi (Admin Dashboard, Real-time Chat, Live Auction).
+3.  **Node.js (Express & Socket.io)**: Backend service untuk API Admin, Feature Flags, dan WebSocket.
+4.  **Nginx**: Reverse Proxy yang mengatur routing traffic antara PHP, React, dan Node.js.
+
+### Alur Routing (Nginx)
+- `/` -> PHP Container (Legacy Pages)
+- `/admin`, `/chat`, `/auctions` -> React Container (Single Page Application)
+- `/api/` -> Node.js Container (REST API)
+- `/socket.io/` -> Node.js Container (WebSocket)
+
 ### Fitur Utama
 - **Autentikasi**: Login dan registrasi untuk buyer dan seller
 - **Manajemen Produk**: Seller dapat menambah, mengedit, dan menghapus produk
@@ -32,7 +47,22 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 - **Manajemen Toko**: Seller dapat mengelola toko dan produk mereka
 - **Riwayat Pesanan**: Tracking pesanan untuk buyer dan seller
 - **Manajemen Saldo**: Sistem balance untuk transaksi
+-----------------
+Selain fitur dasar e-commerce (M1), Milestone 2 menambahkan:
+- **Admin Dashboard (SPA)**: 
+  - Manajemen User dengan *Debounce Search*.
+  - **Feature Flag Management**: Admin dapat mematikan/menyalakan fitur (Global atau Per-User) tanpa restart server.
+- **Real-time Chat**: Komunikasi langsung antara Buyer dan Seller menggunakan WebSocket.
+- **Live Auction**: Sistem lelang real-time dengan timer dan bidding otomatis via WebSocket.
+- **Responsive UI**: Implementasi Tailwind CSS pada bagian React.
+- **Improved Security**: Implementasi JWT dan proteksi route pada Admin Panel.
 
+## Tech Stack
+----------
+- **Frontend**: PHP (Native), React + Vite + Tailwind CSS
+- **Backend**: PHP 8.3, Node.js (Express + TypeScript)
+- **Database**: MySQL 8.0
+- **Infrastructure**: Docker, Docker Compose, Nginx
 
 ## Requirement
 ----------
@@ -88,10 +118,18 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 - **Username**: root
 - **Password**: secret
 
+### Informasi Cara Akses
+- Main App (PHP): http://localhost
+- Admin Panel (React): http://localhost/admin/
+- Lelang/Auction (React): http://localhost/auctions/
+- Chat (React): http://localhost/chat/
+
 ### Troubleshooting
 - Jika port 8000 sudah digunakan, ubah port di `docker-compose.yml` pada bagian `ports: - "8000:80"`
 - Jika terjadi error pada database, coba restart container: `docker-compose restart db`
 - Untuk melihat log: `docker-compose logs -f`
+- Error ECONNREFUSED pada Node.js: Tunggu beberapa saat. Container Node.js dirancang untuk menunggu Database MySQL siap (Healthy) sebelum berjalan.
+- Pastikan proses build di Docker sukses. Coba jalankan docker-compose build --no-cache nginx untuk memastikan semuanya dibuild ulang.
 
 ## Screenshots
 -----------------------------
@@ -168,6 +206,16 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
         <img src="https://github.com/user-attachments/assets/4c81da87-9cfd-4def-8e92-48d05de82584" width="100%" />
       </td>
     </tr>
+        <tr>
+      <td align="center">
+        <h3><b>Feature Flag Global</b></h3>
+        <img src="https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k02-18/issues/23#issue-3723515841" width="100%" />
+      </td>
+      <td align="center">
+        <h3><b>Feature Flag User</b></h3>
+        <img src="    https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k02-18/issues/22#issue-3723510239" width="100%" />
+      </td>
+    </tr>
   </table>
 </div>
 
@@ -177,17 +225,59 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 --------------------------
 ```
 .
-├── database/
-│   └── schema.sql            
-├── doc/                        
-├── php/
-│   ├── php.ini                
-│   └── src/                  
-│       ├── .htaccess          
-│       ├── index.php            
-│       ├── config/
-│       │   └── db.php          
-│       ├── controllers/       
+├── Dockerfile.nginx
+├── README.md
+├── database
+│   └── schema.sql
+├── debug.log
+├── docker-compose.yml
+├── nginx
+│   └── nginx.conf
+├── node
+│   ├── Dockerfile
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── src
+│   │   ├── app.ts
+│   │   ├── confg
+│   │   │   ├── db.ts
+│   │   │   └── env.ts
+│   │   ├── middleware
+│   │   │   ├── adminJwt.ts
+│   │   │   ├── auctionFeature.ts
+│   │   │   ├── httpSessionAuth.ts
+│   │   │   ├── rateLimiter.ts
+│   │   │   ├── userAuth.ts
+│   │   │   └── wsSessionAuth.ts
+│   │   ├── routes
+│   │   │   ├── admin.routes.ts
+│   │   │   ├── auction.routes.ts
+│   │   │   ├── chat.routes.ts
+│   │   │   ├── flags.routes.ts
+│   │   │   └── push.routes.ts
+│   │   ├── server.ts
+│   │   ├── services
+│   │   │   ├── AdminServices.ts
+│   │   │   ├── AuctionService.ts
+│   │   │   ├── ChatService.ts
+│   │   │   ├── FeatureFlagService.ts
+│   │   │   └── PushService.ts
+│   │   ├── socket
+│   │   │   ├── auction.socket.ts
+│   │   │   ├── chat.socket.ts
+│   │   │   └── index.ts
+│   │   └── utils
+│   │       ├── jwt.ts
+│   │       ├── pagination.ts
+│   │       └── time.ts
+│   └── tsconfig.json
+├── php
+│   ├── Dockerfile
+│   ├── php.ini
+│   └── src
+│       ├── config
+│       │   └── db.php
+│       ├── controllers
 │       │   ├── AuthController.php
 │       │   ├── BalanceController.php
 │       │   ├── BuyerOrderController.php
@@ -198,31 +288,74 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
 │       │   ├── ProductController.php
 │       │   ├── ProfileController.php
 │       │   └── StoreController.php
-│       ├── models/              
+│       ├── index.php
+│       ├── lib
+│       │   └── htmlpurifier-4.15.0
+│       ├── models
 │       │   ├── CartItem.php
 │       │   ├── CategoryModel.php
 │       │   ├── Order.php
 │       │   ├── Product.php
 │       │   ├── Store.php
 │       │   └── User.php
-│       ├── public/           
-│       │   ├── css/             
-│       │   ├── js/             
-│       │   └── uploads/        
-│       └── views/               
-│           ├── auth/           
-│           ├── buyer/         
-│           ├── cart/            
-│           ├── checkout/        
-│           ├── landing/        
-│           ├── layouts/         
-│           ├── product/         
-│           ├── profile/         
-│           ├── seller/          
-│           └── store_detail/    
-├── docker-compose.yml           
-├── Dockerfile                   
-└── README.md                    
+│       ├── public
+│       │   ├── css
+│       │   ├── js
+│       │   └── uploads
+│       └── views
+│           ├── auth
+│           ├── buyer
+│           ├── cart
+│           ├── checkout
+│           ├── home.php
+│           ├── landing
+│           ├── layouts
+│           ├── product
+│           ├── profile
+│           ├── seller
+│           └── store_detail
+└── react
+    ├── index.html
+    ├── package-lock.json
+    ├── package.json
+    ├── postcss.config.js
+    ├── src
+    │   ├── App.tsx
+    │   ├── assets
+    │   ├── components
+    │   │   ├── admin
+    │   │   ├── auction
+    │   │   ├── chat
+    │   │   ├── common
+    │   │   └── layout
+    │   ├── context
+    │   │   ├── AdminAuthControl.tsx
+    │   │   ├── AuthContext.tsx
+    │   │   ├── ToastControl.tsx
+    │   │   └── WebSocketContext.tsx
+    │   ├── hooks
+    │   │   ├── useAdminAuth.ts
+    │   │   ├── useAuth.ts
+    │   │   ├── useDebounce.ts
+    │   │   └── useWebSocket.ts
+    │   ├── index.css
+    │   ├── main.tsx
+    │   ├── pages
+    │   │   ├── FeatureDisabledPage.tsx
+    │   │   ├── admin
+    │   │   ├── auctions
+    │   │   └── chat
+    │   ├── router
+    │   │   └── index.tsx
+    │   ├── service-worker.ts
+    │   └── services
+    │       ├── nodeApi.ts
+    │       ├── phpApi.ts
+    │       ├── pushClient.ts
+    │       └── websocketClient.ts
+    ├── tailwind.config.js
+    ├── tsconfig.json
+    └── vite.config.ts                
 
 ```
 
@@ -246,6 +379,11 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
            &nbsp;&nbsp;- Checkout flow & order processing<br>
            &nbsp;&nbsp;- Seller dashboard & management logic<br>
            &nbsp;&nbsp;- Product category & pagination handling<br>
+          <b>Feature: Live Auction (Lelang)</b><br>
+            &nbsp;&nbsp;- Implementasi WebSocket untuk Real-time Bidding<br>
+            &nbsp;&nbsp;- React Frontend untuk Halaman Lelang<br>
+            &nbsp;&nbsp;- Node.js Backend logic untuk Auction Timer & Logic<br>
+            &nbsp;&nbsp;- Integrasi Feature Flag pada Auction
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Checkout Page<br>
@@ -272,6 +410,11 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
            &nbsp;&nbsp;- Authentication flow & session/CSRF handling<br>
            &nbsp;&nbsp;- Profile management & validation<br>
            &nbsp;&nbsp;- Database schema setup & seed data<br>
+          <b>Feature: Real-time Chat</b><br>
+            &nbsp;&nbsp;- Implementasi WebSocket untuk Chat Buyer-Seller<br>
+            &nbsp;&nbsp;- React Frontend untuk Halaman Chat<br>
+            &nbsp;&nbsp;- Node.js Backend logic untuk Chat Service<br>
+            &nbsp;&nbsp;- Integrasi Feature Flag pada Chat
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Login Page<br>
@@ -293,6 +436,12 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
            &nbsp;&nbsp;- Landing & product browsing logic<br>
            &nbsp;&nbsp;- Shopping cart operations<br>
            &nbsp;&nbsp;- User balance & top-up endpoints<br>
+          <b>Feature: Admin & Infrastructure</b><br>
+            &nbsp;&nbsp;- Setup Docker, Nginx (Reverse Proxy), & Environment<br>
+            &nbsp;&nbsp;- React Frontend Admin Dashboard (User Mgmt)<br>
+            &nbsp;&nbsp;- Node.js Backend untuk Admin API & Auth<br>
+            &nbsp;&nbsp;- <b>System: Feature Flag Management</b> (Global & User)<br>
+            &nbsp;&nbsp;- Implementasi Debounce Search & Pagination
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Home Page<br>
@@ -310,5 +459,5 @@ Nimonspedia adalah platform e-commerce berbasis web yang memungkinkan pengguna u
      </table>
    </strong>
  </div>
-
+ 
 <br>
