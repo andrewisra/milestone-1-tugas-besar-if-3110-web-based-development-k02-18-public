@@ -1,4 +1,3 @@
-// src/routes/admin.routes.ts
 import { Router } from "express";
 import {
   loginAdmin,
@@ -10,21 +9,21 @@ import {
 } from "../services/AdminServices";
 
 import { adminJwtMiddleware } from "../middleware/adminJwt";
+import { adminLoginLimiter } from "../middleware/rateLimiter";
 
 const router = Router();
 
 // LOGIN
-router.post("/login", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const data = await loginAdmin(email, password);
-    res.json(data);
-  } catch (err: any) {
-    res.status(401).json({ message: err.message });
-  }
+router.post("/login", adminLoginLimiter, async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const data = await loginAdmin(email, password);
+        res.json(data);
+    } catch (err: any) {
+        res.status(401).json({ message: err.message });
+    }
 });
 
-// LIST USERS
 router.get("/users", adminJwtMiddleware, async (req, res) => {
   try {
     const search = (req.query.search as string) || "";
@@ -32,14 +31,20 @@ router.get("/users", adminJwtMiddleware, async (req, res) => {
     const limit = 10;
     const offset = (page - 1) * limit;
 
-    const users = await getUsers({ search, limit, offset });
-    res.json({ data: users });
+    const result = await getUsers({ search, limit, offset });
+    
+    const totalPages = Math.ceil(result.total / limit);
+
+    res.json({ 
+        data: result.users,
+        totalPages: totalPages 
+    });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "Failed to fetch users" });
   }
 });
 
-// GET USER FLAGS
 router.get("/users/:id/flags", adminJwtMiddleware, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
@@ -50,7 +55,6 @@ router.get("/users/:id/flags", adminJwtMiddleware, async (req, res) => {
   }
 });
 
-// UPDATE USER FLAGS
 router.put("/users/:id/flags", adminJwtMiddleware, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
@@ -61,7 +65,6 @@ router.put("/users/:id/flags", adminJwtMiddleware, async (req, res) => {
   }
 });
 
-// GLOBAL FLAGS
 router.get("/flags/global", adminJwtMiddleware, async (req, res) => {
   try {
     const flags = await getGlobalFlags();
