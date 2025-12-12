@@ -3,7 +3,7 @@ import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { useToast } from '../../context/ToastControl';
 import { UserTable } from '../../components/admin/UserTable';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
-import { useDebounce } from '../../hooks/useDebounce'; // ⚠️ Import hook baru
+import { useDebounce } from '../../hooks/useDebounce';
 
 export function UserListPage() {
     const { token } = useAdminAuth();
@@ -27,7 +27,6 @@ export function UserListPage() {
             if (!res.ok) throw new Error(data.message);
             
             setUsers(data.data || []);
-            // Asumsi backend kirim total page, kalau tidak ada default 1
             setTotalPages(data.totalPages || 10); 
         } catch (err: any) {
             triggerToast('error', err.message);
