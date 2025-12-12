@@ -1,4 +1,3 @@
-// react/src/pages/admin/AdminLoginPage.tsx
 import React, { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAdminAuth } from '../../hooks/useAdminAuth';

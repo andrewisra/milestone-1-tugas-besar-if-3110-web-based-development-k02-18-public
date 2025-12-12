@@ -1,4 +1,3 @@
-// react/src/pages/admin/AdminDashboardPage.tsx
 import React from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../../hooks/useAdminAuth';

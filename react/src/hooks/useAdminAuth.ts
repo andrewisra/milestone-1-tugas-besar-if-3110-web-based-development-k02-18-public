@@ -1,4 +1,3 @@
-// react/src/hooks/useAdminAuth.ts
 import { useContext } from 'react';
 import AdminAuthContext from '../context/AdminAuthControl';
 

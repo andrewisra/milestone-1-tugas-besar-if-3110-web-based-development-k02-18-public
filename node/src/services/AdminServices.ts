@@ -1,4 +1,3 @@
-// src/services/AdminServices.ts
 import { pool } from "../confg/db";
 import bcrypt from "bcrypt";
 import { signAdminToken } from "../utils/jwt";
@@ -36,8 +35,12 @@ export async function loginAdmin(email: string, password: string) {
   };
 }
 
-// LIST USER (pagination + search)
-export async function getUsers({ search, limit, offset }) {
+// node/src/services/AdminServices.ts
+
+// ... imports
+
+// FIX: LIST USER
+export async function getUsers({ search, limit, offset }: any) {
   let query = `
     SELECT user_id, name, email, role, balance, created_at 
     FROM users 
@@ -54,13 +57,27 @@ export async function getUsers({ search, limit, offset }) {
   query += " ORDER BY created_at DESC LIMIT ? OFFSET ?";
   params.push(limit, offset);
 
-  const result = await pool.query(query, params);
-  return result;
+  // ⚠️ PERUBAHAN PENTING DI SINI:
+  // Gunakan destructuring [rows] untuk mengambil datanya saja
+  const [rows] = await pool.query(query, params); 
+  
+  // Opsional: Hitung total count untuk pagination yang benar
+  const [countResult]: any = await pool.query(
+    `SELECT COUNT(*) as total FROM users WHERE role IN ('BUYER','SELLER') ${search ? "AND (name LIKE ? OR email LIKE ?)" : ""}`,
+    search ? [`%${search}%`, `%${search}%`] : []
+  );
+  
+  // Return object agar frontend enak membacanya
+  return {
+      users: rows,
+      total: countResult[0].total
+  };
 }
 
-// USER FLAGS
+// FIX: USER FLAGS
 export async function getUserFlags(userId: number) {
-  const result = await pool.query(
+  // ⚠️ PERUBAHAN PENTING: Ambil [rows]
+  const [rows] = await pool.query(
     `
     SELECT feature_name, is_enabled, reason 
     FROM user_feature_access
@@ -69,8 +86,27 @@ export async function getUserFlags(userId: number) {
     [userId]
   );
 
-  return result;
+  return rows;
 }
+
+// FIX: GLOBAL FLAGS
+export async function getGlobalFlags() {
+  // ⚠️ PERUBAHAN PENTING: Ambil [rows]
+  const [rows] = await pool.query(
+    `
+    SELECT feature_name, is_enabled, reason
+    FROM user_feature_access
+    WHERE user_id IS NULL
+    `
+  );
+
+  return rows;
+}
+
+// ... sisa fungsi update (update tidak return data row, jadi aman)
+
+
+// USER FLAGS
 
 export async function updateUserFlags(userId: number, flags: any) {
   const features = [
@@ -108,18 +144,8 @@ export async function updateUserFlags(userId: number, flags: any) {
   return { message: "User flags updated" };
 }
 
-// GLOBAL FLAGS (user_id = NULL)
-export async function getGlobalFlags() {
-  const result = await pool.query(
-    `
-    SELECT feature_name, is_enabled, reason
-    FROM user_feature_access
-    WHERE user_id IS NULL
-    `
-  );
 
-  return result;
-}
+// src/services/AdminServices.ts
 
 export async function updateGlobalFlags(flags: any) {
   const features = ["checkout_enabled", "chat_enabled", "auction_enabled"];
@@ -131,21 +157,32 @@ export async function updateGlobalFlags(flags: any) {
 
     if (!is_enabled) {
       if (!reason || reason.length < 20) {
-        throw new Error("Global disable reason must be at least 20 characters");
+        throw new Error("Global disable reason must be at least 20 characters"); // Sesuai spec [cite: 1076]
       }
     }
 
-    await pool.query(
-      `
-      INSERT INTO user_feature_access (user_id, feature_name, is_enabled, reason)
-      VALUES (NULL, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE
-        is_enabled = VALUES(is_enabled),
-        reason = VALUES(reason),
-        updated_at = CURRENT_TIMESTAMP
-      `,
-      [feature, is_enabled, reason]
+    // 1. Cek apakah row global untuk fitur ini sudah ada
+    const [rows]: any = await pool.query(
+      `SELECT access_id FROM user_feature_access WHERE user_id IS NULL AND feature_name = ?`,
+      [feature]
     );
+
+    if (rows.length > 0) {
+      // 2. Jika ada, UPDATE
+      await pool.query(
+        `UPDATE user_feature_access 
+         SET is_enabled = ?, reason = ?, updated_at = CURRENT_TIMESTAMP 
+         WHERE access_id = ?`,
+        [is_enabled, reason, rows[0].access_id]
+      );
+    } else {
+      // 3. Jika tidak ada, INSERT
+      await pool.query(
+        `INSERT INTO user_feature_access (user_id, feature_name, is_enabled, reason)
+         VALUES (NULL, ?, ?, ?)`,
+        [feature, is_enabled, reason]
+      );
+    }
   }
 
   return { message: "Global flags updated" };

@@ -1,4 +1,3 @@
-// react/src/components/admin/UserTable.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -7,7 +6,7 @@ interface User {
     name: string;
     email: string;
     role: string;
-    balance: string; 
+    balance: number | string;
     created_at: string;
 }
 
@@ -17,7 +16,25 @@ interface UserTableProps {
 
 export const UserTable: React.FC<UserTableProps> = ({ users }) => {
 
-    if (users.length === 0) {
+    const formatRupiah = (balance: number | string) => {
+        const num = Number(balance) || 0;
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0
+        }).format(num);
+    };
+
+    const formatDate = (dateString: string) => {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return 'Invalid Date'; 
+        return date.toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+    };
+
+    if (!users || users.length === 0) {
         return <p className="mt-4 text-muted">No users found matching your criteria.</p>;
     }
 
@@ -42,12 +59,19 @@ export const UserTable: React.FC<UserTableProps> = ({ users }) => {
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-text">{user.user_id}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-text">{user.name}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-text">{user.email}</td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm">{user.role}</td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-text font-semibold">{`Rp ${parseFloat(user.balance).toLocaleString('id-ID')}`}</td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">{new Date(user.created_at).toLocaleDateString()}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.role === 'SELLER' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
+                                    {user.role}
+                                </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-text font-semibold">
+                                {formatRupiah(user.balance)}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-muted">
+                                {formatDate(user.created_at)}
+                            </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                {/* Link ke halaman edit Feature Flags per user */}
-                                <Link to={`/admin/flags/${user.user_id}`} className="text-primary-strong hover:text-primary transition-colors duration-200">
+                                <Link to={`/admin/flags/${user.user_id}`} className="text-blue-600 hover:text-blue-900 transition-colors duration-200">
                                     Edit Flags
                                 </Link>
                             </td>

@@ -486,3 +486,6 @@ VALUES (
   'Super Admin',
   'HQ'
 );
+
+ALTER TABLE user_feature_access 
+ADD UNIQUE KEY unique_user_feature (user_id, feature_name);

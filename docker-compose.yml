@@ -42,6 +42,7 @@ services:
       - DB_USER=root
       - DB_PASS=secret
       - ADMIN_JWT_SECRET=supersecretjwt
+      - USER_JWT_SECRET=anothersecretjwt
     depends_on:
       - db
 

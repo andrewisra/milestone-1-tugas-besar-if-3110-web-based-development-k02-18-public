@@ -1,4 +1,3 @@
-// src/middleware/adminJwt.ts
 import { Request, Response, NextFunction } from "express";
 import { verifyAdminToken } from "../utils/jwt";
 

@@ -1,4 +1,3 @@
-// react/src/context/AdminAuthControl.tsx
 import React, {
     createContext,
     useState,
@@ -44,11 +43,10 @@ export function AdminAuthControl({ children }: AdminAuthControlProps) {
         if (storedToken && storedAdminData) {
             try {
                 const parsedAdmin = JSON.parse(storedAdminData) as AdminData;
-                if (parsedAdmin.role === 'ADMIN') { // Double check role
+                if (parsedAdmin.role === 'ADMIN') {
                     setToken(storedToken);
                     setAdmin(parsedAdmin);
                 } else {
-                    // Jika token ada tapi role bukan ADMIN, hapus
                     localStorage.removeItem(TOKEN_KEY);
                     localStorage.removeItem(ADMIN_DATA_KEY);
                 }

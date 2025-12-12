@@ -1,4 +1,3 @@
-// react/src/pages/admin/FeatureFlagManagementPage.tsx
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { GlobalFlagPanel } from '../../components/admin/GlobalFlagPanel'; 

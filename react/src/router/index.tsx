@@ -1,26 +1,86 @@
+import React from 'react';
 import { Navigate, useRoutes } from 'react-router-dom';
-import AuctionListPage from '../pages/auctions/AuctionLIstPage';
-import AuctionDetailPage from '../pages/auctions/AuctionDetailPage';
+import { NotFound } from '../pages/NotFound';
 import FeatureDisabledPage from '../pages/FeatureDisabledPage';
 
-function NotFound() {
+import AuctionListPage from '../pages/auctions/AuctionListPage';
+import AuctionDetailPage from '../pages/auctions/AuctionDetailPage';
+
+import { AdminLoginPage } from '../pages/admin/AdminLoginPage';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { UserListPage } from '../pages/admin/UserListPage';
+import { FeatureFlagManagementPage } from '../pages/admin/FeatureFlagManagementPage';
+import { ProtectedRoute } from '../components/layout/ProtectedRoute';
+
+function NotFoundPage() {
   return (
     <div style={{ padding: 32, textAlign: 'center' }}>
-      <h1 style={{ marginBottom: 8 }}>Halaman tidak ditemukan</h1>
-      <p style={{ color: '#64748b' }}>Periksa kembali URL atau kembali ke daftar lelang.</p>
-      <a href="/auctions" className="btn-primary" style={{ display: 'inline-block', marginTop: 16 }}>
-        Ke Lelang
-      </a>
+      <h1 className="text-2xl font-bold mb-2">Halaman tidak ditemukan</h1>
+      <p className="text-muted mb-4">Periksa kembali URL atau kembali ke beranda.</p>
+      <div className="space-x-4">
+        <a href="/auctions" className="text-primary-strong hover:underline">Ke Lelang</a>
+        <span className="text-gray-300">|</span>
+        <a href="/admin" className="text-primary-strong hover:underline">Ke Admin Panel</a>
+      </div>
     </div>
   );
 }
 
 export default function AppRoutes() {
-  return useRoutes([
-    { path: '/', element: <Navigate to="/auctions" replace /> },
-    { path: '/auctions', element: <AuctionListPage /> },
-    { path: '/auctions/:id', element: <AuctionDetailPage /> },
-    { path: '/feature-disabled', element: <FeatureDisabledPage /> },
-    { path: '*', element: <NotFound /> },
+  const routes = useRoutes([
+    { 
+        path: '/', 
+        element: <Navigate to="/auctions" replace /> 
+    },
+    { 
+        path: '/auctions', 
+        element: <AuctionListPage /> 
+    },
+    { 
+        path: '/auctions/:id', 
+        element: <AuctionDetailPage /> 
+    },
+    { 
+        path: '/feature-disabled', 
+        element: <FeatureDisabledPage /> 
+    },
+
+    {
+        path: '/admin/login',
+        element: <AdminLoginPage />
+    },
+    {
+        path: '/admin',
+        element: (
+            <ProtectedRoute>
+                <AdminDashboardPage />
+            </ProtectedRoute>
+        ),
+        children: [
+            {
+                index: true,
+                element: <Navigate to="users" replace />
+            },
+            {
+                path: 'users',
+                element: <UserListPage />
+            },
+            {
+                path: 'flags',
+                element: <FeatureFlagManagementPage />
+            },
+            {
+                path: 'flags/:userId',
+                element: <FeatureFlagManagementPage />
+            }
+        ]
+    },
+    
+    { 
+        path: '*', 
+        element: <NotFoundPage /> 
+    },
   ]);
+
+  return routes;
 }

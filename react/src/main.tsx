@@ -1,16 +1,15 @@
-// react/src/main.tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import App from './App.tsx';
+import App from './App';
 import './index.css';
-import { AdminAuthControl } from './context/AdminAuthControl.tsx';
-import { ToastProvider } from './context/ToastControl.tsx'; 
+import { AdminAuthControl } from './context/AdminAuthControl';
+import { ToastProvider } from './context/ToastControl';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
         <BrowserRouter>
-            <ToastProvider> 
+            <ToastProvider>
                 <AdminAuthControl>
                     <App />
                 </AdminAuthControl>

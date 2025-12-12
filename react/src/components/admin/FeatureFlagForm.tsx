@@ -1,4 +1,3 @@
-// react/src/components/admin/FeatureFlagForm.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../../hooks/useAdminAuth';
 import { useToast } from '../../context/ToastControl';
@@ -6,8 +5,7 @@ import { LoadingSpinner } from '../common/LoadingSpinner';
 
 interface UserFlag {
     name: string;
-    is_active: boolean; 
-    reason: string;
+    is_enabled: boolean; 
 }
 
 interface FeatureFlagFormProps {
@@ -21,7 +19,12 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
     const { token } = useAdminAuth();
     const { triggerToast } = useToast();
     
-    const [flags, setFlags] = useState<UserFlag[]>([]);
+    // Default state
+    const [flags, setFlags] = useState<UserFlag[]>([
+        { name: 'checkout_enabled', is_enabled: true },
+        { name: 'chat_enabled', is_enabled: true },
+        { name: 'auction_enabled', is_enabled: true },
+    ]);
     const [isLoading, setIsLoading] = useState(true);
     const [reason, setReason] = useState('');
 
@@ -32,39 +35,41 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
             const response = await fetch(USER_FLAG_API(userId), {
                 headers: { 'Authorization': `Bearer ${token}` },
             });
+            const json = await response.json();
             
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || `Failed to fetch flags for user ${userId}.`);
+            if (json.data && Array.isArray(json.data)) {
+                setFlags(prevFlags => prevFlags.map(defaultFlag => {
+                    const found = json.data.find((f: any) => f.feature_name === defaultFlag.name);
+                    // Convert 1/0 to boolean if needed
+                    return found ? { name: defaultFlag.name, is_enabled: !!found.is_enabled } : defaultFlag;
+                }));
             }
-            
-            setFlags(data.flags || []);
-
         } catch (err: any) {
-            triggerToast('error', `Error fetching user flags: ${err.message}`);
+            triggerToast('error', `Error: ${err.message}`);
         } finally {
             setIsLoading(false);
         }
     }, [token, userId, triggerToast]);
 
-    useEffect(() => {
-        fetchFlags();
-    }, [fetchFlags]);
+    useEffect(() => { fetchFlags(); }, [fetchFlags]);
 
     const handleUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!token || reason.trim().length < 10) {
-            triggerToast('error', 'Reason is required and must be at least 10 characters.');
+        if (reason.trim().length < 10) {
+            triggerToast('error', 'Reason min 10 characters required.');
             return;
         }
         setIsLoading(true);
 
-        const flagsToUpdate = flags.map(f => ({
-            name: f.name,
-            is_active: f.is_active,
-        }));
-        
+        // ⚠️ FIX: Transform Array ke Object Payload sesuai Backend
+        const payload: Record<string, any> = {};
+        flags.forEach(f => {
+            payload[f.name] = {
+                is_enabled: f.is_enabled,
+                reason: reason.trim()
+            };
+        });
+
         try {
             const response = await fetch(USER_FLAG_API(userId), {
                 method: 'PUT',
@@ -72,71 +77,43 @@ export const FeatureFlagForm: React.FC<FeatureFlagFormProps> = ({ userId, userNa
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ 
-                    flags: flagsToUpdate, 
-                    reason: reason.trim() 
-                }),
+                body: JSON.stringify(payload),
             });
 
-            if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.message || 'Failed to update user flags.');
-            }
-
-            triggerToast('success', `Feature flags for ${userName} successfully updated.`);
+            if (!response.ok) throw new Error('Failed update');
+            triggerToast('success', `Flags updated for ${userName}`);
+            setReason('');
         } catch (err: any) {
-            triggerToast('error', `Update failed: ${err.message}`);
+            triggerToast('error', err.message);
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleToggleFlag = (flagName: string) => {
-        setFlags(flags.map(f => 
-            f.name === flagName ? { ...f, is_active: !f.is_active } : f
-        ));
+    const toggleFlag = (name: string) => {
+        setFlags(prev => prev.map(f => f.name === name ? { ...f, is_enabled: !f.is_enabled } : f));
     };
 
-
-    if (isLoading) {
-        return <LoadingSpinner />;
-    }
+    if (isLoading) return <LoadingSpinner />;
 
     return (
-        <form onSubmit={handleUpdate} className="bg-white p-6 rounded-xl shadow-lg space-y-6" style={{borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)'}}>
-            <h3 className="text-xl font-semibold border-b pb-3 text-text">Edit Flags for {userName} (ID: {userId})</h3>
-            
-            <div className="space-y-3">
-                {flags.map((flag) => (
-                    <div key={flag.name} className="flex items-center justify-between p-2 border-b last:border-b-0">
-                        <span className="text-text font-medium">{flag.name}</span>
-                        <label className="switch">
-                            <input
-                                type="checkbox"
-                                checked={flag.is_active}
-                                onChange={() => handleToggleFlag(flag.name)}
-                            />
-                            <span className="slider round"></span>
-                        </label>
-                    </div>
-                ))}
-            </div>
-
-            <div className="form-group space-y-1">
-                <label htmlFor="reason" className="block text-sm font-medium text-muted">Reason for Change</label>
-                <textarea
-                    id="reason"
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    placeholder="Enter reason for modifying feature flags (Min 10 chars)"
-                    required
-                    rows={3}
-                    className="w-full p-3 border border-border rounded-lg focus:ring-primary focus:border-primary focus:outline-none"
+        <form onSubmit={handleUpdate} className="bg-white p-6 rounded shadow space-y-4">
+            <h3 className="font-bold border-b pb-2">User Flags: {userName}</h3>
+            {flags.map(f => (
+                <div key={f.name} className="flex justify-between items-center border-b p-2">
+                    <span className="uppercase text-sm font-medium">{f.name.replace('_', ' ')}</span>
+                    <input type="checkbox" checked={f.is_enabled} onChange={() => toggleFlag(f.name)} className="w-5 h-5" />
+                </div>
+            ))}
+            <div>
+                <label className="text-sm font-bold">Reason (Min 10 chars)</label>
+                <textarea 
+                    value={reason} onChange={e => setReason(e.target.value)} 
+                    className="w-full border p-2 rounded" required minLength={10} 
                 />
             </div>
-
-            <button type="submit" disabled={isLoading || reason.length < 10} className="btn-primary w-full">
-                {isLoading ? 'Saving...' : 'Save Changes'}
+            <button type="submit" disabled={isLoading || reason.length < 10} className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-gray-400">
+                Save Changes
             </button>
         </form>
     );
