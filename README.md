@@ -209,13 +209,14 @@ Selain fitur dasar e-commerce (M1), Milestone 2 menambahkan:
         <tr>
       <td align="center">
         <h3><b>Feature Flag Global</b></h3>
-        <img src="https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k02-18/issues/23#issue-3723515841" width="100%" />
+        <img src="https://github.com/user-attachments/assets/d05bce7f-8c20-4ee5-97f1-37d565e69c0d" width="100%" />
       </td>
       <td align="center">
         <h3><b>Feature Flag User</b></h3>
-        <img src="    https://github.com/Labpro-22/milestone-1-tugas-besar-if-3110-web-based-development-k02-18/issues/22#issue-3723510239" width="100%" />
+        <img src="https://github.com/user-attachments/assets/f6f2ea24-457b-4f38-9fc0-708c8b780140" width="100%" />
       </td>
     </tr>
+
   </table>
 </div>
 
