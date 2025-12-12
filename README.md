@@ -216,7 +216,16 @@ Selain fitur dasar e-commerce (M1), Milestone 2 menambahkan:
         <img src="https://github.com/user-attachments/assets/f6f2ea24-457b-4f38-9fc0-708c8b780140" width="100%" />
       </td>
     </tr>
-
+    <tr>
+      <td align="center">
+        <h3><b>Chatroom</b></h3>
+        <img src="https://github.com/user-attachments/assets/a9bee9d8-76b4-487e-be7c-b9c26a99e96d"width="100%" />
+      </td>
+      <td align="center">
+        <h3><b>Notification</b></h3>
+        <img src="https://github.com/user-attachments/assets/55c00af0-42b6-4f38-915f-a758c306765e" width="100%" />
+      </td>
+    </tr>
   </table>
 </div>
 
@@ -380,11 +389,11 @@ Selain fitur dasar e-commerce (M1), Milestone 2 menambahkan:
            &nbsp;&nbsp;- Checkout flow & order processing<br>
            &nbsp;&nbsp;- Seller dashboard & management logic<br>
            &nbsp;&nbsp;- Product category & pagination handling<br>
-          <b>Feature: Live Auction (Lelang)</b><br>
-            &nbsp;&nbsp;- Implementasi WebSocket untuk Real-time Bidding<br>
-            &nbsp;&nbsp;- React Frontend untuk Halaman Lelang<br>
-            &nbsp;&nbsp;- Node.js Backend logic untuk Auction Timer & Logic<br>
-            &nbsp;&nbsp;- Integrasi Feature Flag pada Auction
+          <b>Feature: Real-time Chat</b><br>
+            &nbsp;&nbsp;- Implementasi WebSocket untuk Chat Buyer-Seller<br>
+            &nbsp;&nbsp;- React Frontend untuk Halaman Chat<br>
+            &nbsp;&nbsp;- Node.js Backend logic untuk Chat Service<br>
+            &nbsp;&nbsp;- Integrasi Feature Flag pada Chat
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Checkout Page<br>
@@ -411,11 +420,11 @@ Selain fitur dasar e-commerce (M1), Milestone 2 menambahkan:
            &nbsp;&nbsp;- Authentication flow & session/CSRF handling<br>
            &nbsp;&nbsp;- Profile management & validation<br>
            &nbsp;&nbsp;- Database schema setup & seed data<br>
-          <b>Feature: Real-time Chat</b><br>
-            &nbsp;&nbsp;- Implementasi WebSocket untuk Chat Buyer-Seller<br>
-            &nbsp;&nbsp;- React Frontend untuk Halaman Chat<br>
-            &nbsp;&nbsp;- Node.js Backend logic untuk Chat Service<br>
-            &nbsp;&nbsp;- Integrasi Feature Flag pada Chat
+           <b>Feature: Live Auction (Lelang)</b><br>
+            &nbsp;&nbsp;- Implementasi WebSocket untuk Real-time Bidding<br>
+            &nbsp;&nbsp;- React Frontend untuk Halaman Lelang<br>
+            &nbsp;&nbsp;- Node.js Backend logic untuk Auction Timer & Logic<br>
+            &nbsp;&nbsp;- Integrasi Feature Flag pada Auction
            <br>
            <b>Client Side</b><br>
            &nbsp;&nbsp;- Login Page<br>
