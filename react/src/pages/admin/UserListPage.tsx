@@ -15,8 +15,7 @@ export function UserListPage() {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
-    // ⚠️ FIX: Gunakan debounce value
-    const debouncedSearch = useDebounce(search, 500); 
+    const debouncedSearch = useDebounce(search, 300); 
 
     const fetchUsers = useCallback(async (pageNum: number, searchQuery: string) => {
         if (!token) return;
@@ -37,16 +36,14 @@ export function UserListPage() {
         }
     }, [token, triggerToast]);
 
-    // ⚠️ FIX: Trigger fetch saat debouncedSearch berubah, bukan saat ketik
     useEffect(() => {
-        setPage(1); // Reset page saat search berubah
+        setPage(1);
         fetchUsers(1, debouncedSearch);
     }, [debouncedSearch, fetchUsers]);
 
-    // Handle pagination change
     useEffect(() => {
         fetchUsers(page, debouncedSearch);
-    }, [page]); // Hapus debouncedSearch/fetchUsers dari sini agar tidak double call
+    }, [page]);
 
     return (
         <div className="p-6">
